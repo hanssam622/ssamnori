@@ -519,6 +519,20 @@
     ]
   },
   {
+    "id": "class-helper",
+    "updatedAt": "2026-11-30",
+    "title": "다문화 수업도우미",
+    "category": "other-program",
+    "badge": "웹도구",
+    "thumbnail": "assets/thumbnails/class-helper.png",
+    "description": "학생이 자신의 언어로 과제와 보드 활동에 참여하고, 교사는 번역과 피드백으로 수업을 돕는 웹 도구입니다.",
+    "actions": [
+      { "type": "play", "label": "바로 사용", "url": "https://class-helper.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "external", "label": "새 창", "url": "https://class-helper.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "info", "label": "설명", "url": "programs/class-helper.html", "downloadKey": "" }
+    ]
+  },
+  {
     "id": "semman",
     "updatedAt": "2026-11-18",
     "title": "셈맨",
