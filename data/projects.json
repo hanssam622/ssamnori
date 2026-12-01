@@ -533,6 +533,20 @@
     ]
   },
   {
+    "id": "geurim-ieogi",
+    "updatedAt": "2026-12-01",
+    "title": "그림 이어 그리기",
+    "category": "web-game",
+    "badge": "웹게임",
+    "thumbnail": "assets/thumbnails/geurim-ieogi.png",
+    "description": "그림과 단어를 번갈아 이어 가며 친구들과 이야기를 완성하는 다국어 교실 게임입니다.",
+    "actions": [
+      { "type": "play", "label": "바로 플레이", "url": "https://geurim-ieogi.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "external", "label": "새 창", "url": "https://geurim-ieogi.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "info", "label": "설명", "url": "programs/geurim-ieogi.html", "downloadKey": "" }
+    ]
+  },
+  {
     "id": "semman",
     "updatedAt": "2026-11-18",
     "title": "셈맨",
