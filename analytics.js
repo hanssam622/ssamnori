@@ -87,6 +87,12 @@
         const value = formatNumber(stats.games?.[gameId] || 0);
         items.push(`<span class="card-stat" title="이용 수 ${value}" aria-label="이용 수 ${value}">${EYE_ICON}<span aria-hidden="true">${value}</span></span>`);
       }
+      const externalViews = stats.externalViews;
+      const projectId = container.dataset.statsProject;
+      if (externalViews && Object.prototype.hasOwnProperty.call(externalViews, projectId)) {
+        const value = formatNumber(externalViews[projectId]);
+        items.push(`<span class="card-stat" title="시작 화면 조회수 ${value}" aria-label="시작 화면 조회수 ${value}">${EYE_ICON}<span aria-hidden="true">${value}</span></span>`);
+      }
       if (downloadId) {
         const value = formatNumber(stats.downloads?.[downloadId] || 0);
         items.push(`<span class="card-stat" title="다운로드 수 ${value}" aria-label="다운로드 수 ${value}">${DOWNLOAD_ICON}<span aria-hidden="true">${value}</span></span>`);

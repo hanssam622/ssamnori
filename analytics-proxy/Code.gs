@@ -1,7 +1,12 @@
 const PROPERTY_ID = '553853267';
 const TRACKING_START_DATE = '2026-09-14';
-const CACHE_KEY = 'ssamnori-public-stats-v1';
+const CACHE_KEY = 'ssamnori-public-stats-v2';
 const CACHE_SECONDS = 3600;
+const SITE_HOST = 'hanssam622.github.io';
+const EXTERNAL_APPS = {
+  external_open_class_helper: 'class-helper',
+  external_open_geurim_ieogi: 'geurim-ieogi',
+};
 
 function doGet() {
   const cache = CacheService.getScriptCache();
@@ -11,20 +16,22 @@ function doGet() {
   const totals = report_({
     dateRanges: [{ startDate: TRACKING_START_DATE, endDate: 'today' }],
     metrics: [{ name: 'totalUsers' }, { name: 'screenPageViews' }],
+    dimensionFilter: siteFilter_(),
   });
   const today = report_({
     dateRanges: [{ startDate: 'today', endDate: 'today' }],
     metrics: [{ name: 'totalUsers' }],
+    dimensionFilter: siteFilter_(),
   });
   const gameRows = report_({
     dateRanges: [{ startDate: TRACKING_START_DATE, endDate: 'today' }],
     dimensions: [{ name: 'pagePath' }],
     metrics: [{ name: 'screenPageViews' }],
     dimensionFilter: {
-      filter: {
-        fieldName: 'pagePath',
-        stringFilter: { matchType: 'CONTAINS', value: '/games/' },
-      },
+      andGroup: { expressions: [
+        siteFilter_(),
+        { filter: { fieldName: 'pagePath', stringFilter: { matchType: 'CONTAINS', value: '/games/' } } },
+      ] },
     },
     limit: 1000,
   });
@@ -33,12 +40,26 @@ function doGet() {
     dimensions: [{ name: 'eventName' }],
     metrics: [{ name: 'eventCount' }],
     dimensionFilter: {
-      filter: {
-        fieldName: 'eventName',
-        stringFilter: { matchType: 'BEGINS_WITH', value: 'download_' },
-      },
+      andGroup: { expressions: [
+        siteFilter_(),
+        { filter: { fieldName: 'eventName', stringFilter: { matchType: 'BEGINS_WITH', value: 'download_' } } },
+      ] },
     },
     limit: 1000,
+  });
+  const externalRows = report_({
+    dateRanges: [{ startDate: TRACKING_START_DATE, endDate: 'today' }],
+    dimensions: [{ name: 'eventName' }],
+    metrics: [{ name: 'eventCount' }],
+    dimensionFilter: {
+      filter: { fieldName: 'eventName', inListFilter: { values: Object.keys(EXTERNAL_APPS) } },
+    },
+  });
+  const externalViews = {};
+  Object.keys(EXTERNAL_APPS).forEach((eventName) => { externalViews[EXTERNAL_APPS[eventName]] = 0; });
+  (externalRows.rows || []).forEach((row) => {
+    const id = EXTERNAL_APPS[row.dimensionValues[0].value];
+    if (id) externalViews[id] = number_(row.metricValues[0].value);
   });
 
   const games = {};
@@ -70,10 +91,18 @@ function doGet() {
     },
     games: games,
     downloads: downloads,
+    externalViews: externalViews,
   });
 
   cache.put(CACHE_KEY, payload, CACHE_SECONDS);
   return jsonOutput_(payload);
+}
+
+function siteFilter_() {
+  return { andGroup: { expressions: [
+    { filter: { fieldName: 'hostName', stringFilter: { matchType: 'EXACT', value: SITE_HOST } } },
+    { filter: { fieldName: 'pagePath', stringFilter: { matchType: 'BEGINS_WITH', value: '/ssamnori/' } } },
+  ] } };
 }
 
 function report_(request) {
