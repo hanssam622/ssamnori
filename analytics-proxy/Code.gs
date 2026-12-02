@@ -1,11 +1,13 @@
 const PROPERTY_ID = '553853267';
 const TRACKING_START_DATE = '2026-09-14';
-const CACHE_KEY = 'ssamnori-public-stats-v2';
+const CACHE_KEY = 'ssamnori-public-stats-v3';
 const CACHE_SECONDS = 3600;
 const SITE_HOST = 'hanssam622.github.io';
 const EXTERNAL_APPS = {
   external_open_class_helper: 'class-helper',
   external_open_geurim_ieogi: 'geurim-ieogi',
+  external_open_mininori_web: 'mininori-web',
+  external_open_suhakdaejeon: 'suhakdaejeon',
 };
 
 function doGet() {
