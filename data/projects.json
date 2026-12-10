@@ -406,7 +406,7 @@
   },
   {
     "id": "decimalman",
-    "updatedAt": "2026-11-03",
+    "updatedAt": "2026-12-11",
     "title": "소수맨",
     "category": "web-game",
     "badge": "웹게임",
@@ -478,7 +478,7 @@
   },
   {
     "id": "polygonman",
-    "updatedAt": "2026-11-20",
+    "updatedAt": "2026-12-11",
     "title": "다각형맨",
     "category": "web-game",
     "badge": "웹게임",
@@ -492,7 +492,7 @@
   },
   {
     "id": "graphman-line",
-    "updatedAt": "2026-11-22",
+    "updatedAt": "2026-12-11",
     "title": "그래프맨 (꺾은선)",
     "category": "web-game",
     "badge": "웹게임",
@@ -506,7 +506,7 @@
   },
   {
     "id": "shapeman-move",
-    "updatedAt": "2026-11-22",
+    "updatedAt": "2026-12-11",
     "title": "도형맨 (이동)",
     "category": "web-game",
     "badge": "웹게임",

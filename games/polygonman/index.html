@@ -1531,6 +1531,10 @@
 
     /* 시간 대결 */
     body.racing .game-exit, body.racing .game-finish { display: none; }
+    body.bell-playing .btns .btn-sub[onclick^="skipQuestion"] { display: none; }
+    .bell-playfig .q-card { margin: 0; }
+    .bell-playfig .spk, .bell-playfig .q-sub { display: none; }
+    .bell-playnote { margin: 4px 0 0; color: var(--teal-d); font-size: calc(var(--s) * 17px); font-weight: 850; text-align: center; }
     .race-board { display: flex; flex-direction: column; gap: 14px; max-width: 1280px; margin: 0 auto; }
     .race-head { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .race-clock { font-size: calc(var(--s) * 64px); font-weight: 900; line-height: 1; color: var(--teal-d); font-variant-numeric: tabular-nums; }
@@ -2134,11 +2138,25 @@
       }
       return out;
     }
+    // 꼭짓점에서 꺾이는 방향이 모두 같으면 볼록한 다각형
+    function isConvexCorners(cs) {
+      const n = cs.length;
+      let sg = 0;
+      for (let k = 0; k < n; k += 1) {
+        const a = cs[(k + n - 1) % n];
+        const b = cs[k];
+        const c = cs[(k + 1) % n];
+        const cr = Math.sign((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]));
+        if (!sg) sg = cr;
+        else if (cr && cr !== sg) return false;
+      }
+      return n >= 3;
+    }
     function shapeInfo(keys) {
-      if (!keys.length) return { simple: false, sides: 0, corners: [] };
+      if (!keys.length) return { simple: false, sides: 0, corners: [], convex: false };
       const o = outlineOf(keys);
       const corners = o.simple ? cornersOf(o.pts) : [];
-      return { simple: o.simple, sides: corners.length, corners, loops: o.loops };
+      return { simple: o.simple, sides: corners.length, corners, loops: o.loops, convex: o.simple && isConvexCorners(corners) };
     }
 
     // 격자 다각형(꼭짓점은 격자점) 안에 들어가는 단위 삼각형
@@ -2235,6 +2253,7 @@
               const trial = [...used, ...keys];
               const info = shapeInfo(trial);
               if (!info.simple) continue;
+              if (opts.convex && !info.convex) continue;
               if (opts.maxSides && info.sides > opts.maxSides) continue;
               plan.push({ type, keys });
               keys.forEach((k) => used.add(k));
@@ -2247,6 +2266,7 @@
         if (!ok) continue;
         const info = shapeInfo([...used]);
         if (!info.simple) continue;
+        if (opts.convex && !info.convex) continue;
         if (opts.sides && !opts.sides.includes(info.sides)) continue;
         return { plan, keys: [...used], info };
       }
@@ -2318,15 +2338,14 @@
       const base = Math.PI / 2 + Math.PI / n + rot;
       return Array.from({ length: n }, (_, k) => [Math.cos(base + (2 * Math.PI * k) / n), Math.sin(base + (2 * Math.PI * k) / n)]);
     }
-    function niceShape(pts, convex) {
+    // 초등에서는 볼록한 다각형만 다룬다: 모든 각이 180°보다 작고, 너무 뾰족하거나 거의 펴진 각은 없게
+    function niceShape(pts) {
       if (!isSimple(pts)) return false;
       const ang = innerAngles(pts);
       const lens = sideLens(pts);
       const mean = lens.reduce((s, v) => s + v, 0) / lens.length;
       if (Math.min(...lens) < mean * 0.42) return false;
-      if (convex) return ang.every((a) => a > 30 && a < 166);
-      const reflex = ang.filter((a) => a > 180);
-      return reflex.length >= 1 && reflex.every((a) => a > 196 && a < 300) && ang.filter((a) => a < 180).every((a) => a > 28 && a < 166);
+      return ang.every((a) => a > 30 && a < 166);
     }
     function randConvex(n) {
       for (let t = 0; t < 400; t += 1) {
@@ -2336,29 +2355,11 @@
           const r = rand(0.72, 1);
           return [r * Math.cos(a), r * Math.sin(a)];
         });
-        if (niceShape(pts, true)) return pts;
+        if (niceShape(pts)) return pts;
       }
       return regularPts(n);
     }
-    function randConcave(n) {
-      if (n < 4) return randConvex(n);
-      for (let t = 0; t < 600; t += 1) {
-        const pts = randConvex(n).map(([x, y]) => [x, y]);
-        const k = randInt(0, n - 1);
-        const r = rand(0.2, 0.48);
-        const len = Math.hypot(...pts[k]);
-        pts[k] = [(pts[k][0] / len) * r, (pts[k][1] / len) * r];
-        if (n >= 7 && Math.random() < 0.4) {
-          const k2 = (k + randInt(2, n - 2)) % n;
-          const l2 = Math.hypot(...pts[k2]);
-          const r2 = rand(0.3, 0.5);
-          pts[k2] = [(pts[k2][0] / l2) * r2, (pts[k2][1] / l2) * r2];
-        }
-        if (niceShape(pts, false)) return pts;
-      }
-      return randConvex(n);
-    }
-    function randPolygon(n, concaveP = 0.25) { return Math.random() < concaveP && n >= 5 ? randConcave(n) : randConvex(n); }
+    function randPolygon(n) { return randConvex(n); }
 
     /* ---------- 다각형이 아닌 도형 (곡선은 잘게 나눈 점으로) ---------- */
     function arcPts(cx, cy, r, a0, a1, steps = 24, ry = r) {
@@ -2699,12 +2700,12 @@
       const wantPoly = Math.random() < 0.5;
       const items = [];
       if (wantPoly) {
-        items.push({ v: 'ans', sh: { pts: randPolygon(randInt(3, 8), 0.3) } });
+        items.push({ v: 'ans', sh: { pts: randPolygon(randInt(3, 8)) } });
         shuffle(['curve', 'curve', 'open', pick(['curve', 'open'])]).slice(0, 3).forEach((w, i) => items.push({ v: `d${i}`, sh: randNonPoly(w) }));
       } else {
         const np = randNonPoly(Math.random() < 0.62 ? 'curve' : 'open');
         items.push({ v: 'ans', sh: np, why: np.why });
-        shuffle([3, 4, 5, 6, 7, 8]).slice(0, 3).forEach((n, i) => items.push({ v: `d${i}`, sh: { pts: randPolygon(n, 0.25) } }));
+        shuffle([3, 4, 5, 6, 7, 8]).slice(0, 3).forEach((n, i) => items.push({ v: `d${i}`, sh: { pts: randPolygon(n) } }));
       }
       const why = wantPoly ? '' : items[0].why;
       return {
@@ -2720,7 +2721,7 @@
     /* ---------- 2. 다각형일까, 아닐까? ---------- */
     function makePolyOx(single) {
       const yes = Math.random() < 0.45;
-      const sh = yes ? { pts: randPolygon(randInt(3, 8), 0.35) } : randNonPoly(Math.random() < 0.6 ? 'curve' : 'open');
+      const sh = yes ? { pts: randPolygon(randInt(3, 8)) } : randNonPoly(Math.random() < 0.6 ? 'curve' : 'open');
       const q = {
         kind: 'ox', key: `po${uid()}`, isYes: yes, why: yes ? '' : sh.why,
         prompt: '이 도형은 다각형일까요?',
@@ -2749,7 +2750,7 @@
     /* ---------- 3. 변과 꼭짓점 세기 ---------- */
     function makeCount() {
       const n = rangeN();
-      const sh = { pts: randPolygon(n, 0.3) };
+      const sh = { pts: randPolygon(n) };
       const t = pick(['side', 'side', 'vertex', 'vertex', 'sum']);
       const label = { side: '변', vertex: '꼭짓점', sum: '변과 꼭짓점의 수의 합' }[t];
       return {
@@ -2773,7 +2774,7 @@
         const ns = [n, ...nameDistract(n, 3, 10).slice(0, 3)];
         return {
           kind: 'choice', key: `nc${n}${uid()}`, ans: n, figs: true,
-          choices: shuffle(ns).map((v) => ({ v, html: cardFig({ pts: randPolygon(v, 0.2) }) })),
+          choices: shuffle(ns).map((v) => ({ v, html: cardFig({ pts: randPolygon(v) }) })),
           prompt: `<b>${polyName(n)}</b>을 찾아보세요.`,
           speech: `${polyName(n)}을 찾아보세요. 변이 ${n}개인 다각형이에요.`,
           explain: `변이 ${n}개인 다각형이 ${polyName(n)}이에요.`
@@ -2794,7 +2795,7 @@
         kind: 'choice', key: `nf${n}${uid()}`, ans: polyName(n), txt: true,
         choices: mkChoices(polyName(n), ds),
         prompt: '이 다각형의 이름은 무엇일까요?',
-        visual: figSvg({ pts: randPolygon(n, 0.3) }, { w: 230, h: 160 }),
+        visual: figSvg({ pts: randPolygon(n) }, { w: 230, h: 160 }),
         speech: '이 다각형의 이름은 무엇일까요? 변의 수를 세어 보세요.',
         explain: `변이 ${n}개 → ${polyName(n)}`, okSpeech: polyName(n)
       };
@@ -3165,8 +3166,8 @@
 
     /* ---------- 14. 만든 모양의 이름 ---------- */
     function makePbMake() {
-      const g = growShape(LAT_TYPES, pick([2, 2, 3, 3, 4]), { sides: [3, 4, 5, 6, 7, 8], maxSides: 8 })
-        || growShape(['hex', 'tri'], 2, { sides: [5] });
+      const g = growShape(LAT_TYPES, pick([2, 2, 3, 3, 4]), { sides: [3, 4, 5, 6], convex: true })
+        || growShape(['hex', 'tri'], 2, { sides: [5], convex: true });
       const n = g.info.sides;
       const vis = latSvg([], g.plan, { unionOutline: true, cls: 'pbm' });
       if (Math.random() < 0.3) {
@@ -3193,7 +3194,7 @@
     function makeBuild() {
       const fixed = Math.random() < 0.5;
       const k = fixed ? pick([2, 2, 3, 3]) : pick([2, 2, 3, 3, 4]);
-      const g = growShape(LAT_TYPES, k, { sides: fixed ? [3, 4, 5, 6, 7] : [3, 4, 5, 6, 7, 8], maxSides: 8 });
+      const g = growShape(LAT_TYPES, k, { sides: [3, 4, 5, 6], convex: true });
       if (!g) return makeBuild();
       const n = g.info.sides;
       const counts = {};
@@ -4105,7 +4106,7 @@
 
     function cellInner(p) {
       // 시간 대결·평가 중인 태블릿에는 학생이 고른 이름(번호)과 동물을 보여 준다
-      const a = BP.me && ((BP.race && BP.race.running) || (BP.exam && BP.exam.running))
+      const a = BP.me && ((BP.race && BP.race.running) || (BP.exam && BP.exam.running) || (BP.play && BP.play.running))
         ? { emoji: BP.exam && BP.exam.running ? '📝' : bellEmoji(BP.me.avatar), name: bellEsc(BP.me.name) }
         : ANIMALS[p.idx % ANIMALS.length];
       const q = p.q;
@@ -4298,6 +4299,43 @@
 
     const BODIES = { choice: choiceBody, keypad: keypadBody, ox: oxBody, geo: geoBody, diag: diagBody, tile: tileBody };
 
+    /* ---------- 골든벨 정답 공개: 푼 모양(또는 예시)을 그린다 ---------- */
+    const GEO_EX = {
+      3: [[1, 0], [4, 3], [0, 4]],
+      4: [[0, 0], [3, 0], [4, 3], [1, 4]],
+      5: [[2, 0], [4, 2], [3, 4], [1, 4], [0, 2]],
+      6: [[1, 0], [3, 0], [4, 2], [3, 4], [1, 4], [0, 2]],
+      7: [[1, 0], [3, 0], [4, 1], [4, 3], [2, 4], [0, 3], [0, 1]],
+      8: [[1, 0], [3, 0], [4, 1], [4, 3], [3, 4], [1, 4], [0, 3], [0, 1]]
+    };
+    const GEO_REG_EX = {
+      sq4: [[1, 1], [3, 1], [3, 3], [1, 3]],
+      tri3: [[1, 0], [3, 0], [2, SQ3]],
+      tri6: [[1.5, SQ3 / 2], [2.5, SQ3 / 2], [3, SQ3], [2.5, SQ3 * 1.5], [1.5, SQ3 * 1.5], [1, SQ3]]
+    };
+    const APP_SOLVE = {
+      geo: (p) => {
+        const q = p.q;
+        const D = GEO_BOARDS[q.board];
+        const ex = q.reg ? GEO_REG_EX[`${q.board}${q.n}`] : GEO_EX[q.n];
+        if (!ex) return '';
+        p.path = ex.map(([x, y]) => D.findIndex((d) => Math.abs(d[0] - x) < 1e-6 && Math.abs(d[1] - y) < 1e-6));
+        p.closed = true;
+        return q.reg ? `예시예요. 변의 길이와 각의 크기가 모두 같은 ${regName(q.n)}이면 정답이에요.` : `예시예요. 변이 ${q.n}개인 다각형이면 모두 정답이에요.`;
+      },
+      diag: (p) => {
+        const n = p.q.n;
+        p.lines = [];
+        for (let a = 0; a < n; a += 1) for (let b = a + 2; b < n; b += 1) if (!(a === 0 && b === n - 1) && (!p.q.from || a === 0)) p.lines.push(`${a}-${b}`);
+      },
+      tile: (p) => {
+        const q = p.q;
+        if (q.mode === 'build') { p.placed = (q.example || []).map((x) => ({ type: x.type, keys: [...x.keys] })); return '예시예요. 조건에 맞게 만들었으면 모두 정답이에요.'; }
+        p.placed = solveTiling(q.region, q.types) || [];
+        return '채우는 방법은 여러 가지예요. 빈틈없이, 겹치지 않게 채웠으면 정답이에요.';
+      }
+    };
+
     /* =========================================================
        정답 처리
        ========================================================= */
@@ -4322,6 +4360,7 @@
     function award(idx, msg, speechText) {
       const p = players[idx];
       if (!p || p.locked) return;
+      if (BP.play && BP.play.running) { bellPlayAnswer(true); return; }
       let gain = p.tries === 0 ? 2 : 1;
       if (mode === 'speed') {
         combos[idx] += 1;
@@ -4344,6 +4383,7 @@
     function miss(idx, msg) {
       const p = players[idx];
       if (!p) return;
+      if (BP.play && BP.play.running) { if (!p.locked) bellPlayAnswer(false); return; }
       p.tries += 1;
       p.state = 'no';
       p.message = msg;
@@ -4764,10 +4804,10 @@
       switch (T.id) {
         case 'find': {
           const yes = Math.random() < 0.55;
-          const sh = yes ? { pts: randPolygon(randInt(3, 8), 0.3) } : randNonPoly(Math.random() < 0.6 ? 'curve' : 'open');
+          const sh = yes ? { pts: randPolygon(randInt(3, 8)) } : randNonPoly(Math.random() < 0.6 ? 'curve' : 'open');
           return { key: uid(), yes, sh };
         }
-        case 'name': { const n = pick([3, 4, 5, 5, 6, 6, 7, 7, 8, 8]); return { key: uid(), n, pts: randPolygon(n, 0.3) }; }
+        case 'name': { const n = pick([3, 4, 5, 5, 6, 6, 7, 7, 8, 8]); return { key: uid(), n, pts: randPolygon(n) }; }
         case 'dots': { const n = randInt(3, 8); return { key: `d${n}${uid()}`, n }; }
         case 'reg': {
           const yes = Math.random() < 0.4;
@@ -4778,7 +4818,8 @@
         case 'diag': { const n = pick([4, 4, 5, 5, 6, 6]); return { key: uid(), n, pts: n === 4 ? quadPts() : randConvex(n) }; }
         case 'pb': { let q; do { q = makePbHow(); } while (q.kind !== 'keypad'); return q; }
         case 'make': {
-          const g = growShape(LAT_TYPES, pick([2, 2, 3, 3, 4]), { sides: [3, 4, 5, 6, 7, 8], maxSides: 8 });
+          const g = growShape(LAT_TYPES, pick([2, 2, 3, 3, 4]), { sides: [3, 4, 5, 6], convex: true })
+            || growShape(['hex', 'tri'], 2, { sides: [5], convex: true });
           return { key: g.keys.sort().join(''), plan: g.plan, n: g.info.sides };
         }
         case 'fill': {
@@ -4970,9 +5011,9 @@
       return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    // 골든벨에서 낼 수 있는 유형: 태블릿에서 한 번 눌러 답하는 것만 낸다.
-    // 도형판·대각선 긋기·조각 놓기는 빼고, ○✕ 뒤에 이유를 고르는 문제는 한 번에 고르는 모양으로 바꾼다.
-    const BELL_SKIP = new Set(['geo', 'regGeo', 'diagDraw', 'build', 'fill', 'fillOne']);
+    // 골든벨에서 낼 수 있는 유형: 보기·키패드 문제는 칠판이 채점하고, ○✕ 뒤에 이유를 고르는 문제는 한 번에 고르는 모양으로 바꾼다.
+    // 도형판·대각선 긋기·조각 놓기는 태블릿에 원래 게임 화면을 띄워 한 번만 답하게 한다(bellPadPlay).
+    const BELL_SKIP = new Set([]);
     const BELL_LABEL = {};
     const BELL_LESSONS = LESSONS.map((l) => ({ ...l, items: l.items.filter((id) => !BELL_SKIP.has(id)) })).filter((l) => l.items.length);
     const BELL_IDS = BELL_LESSONS.flatMap((l) => l.items);
@@ -5106,6 +5147,27 @@
       }
     }
 
+    /* ---------- 골든벨: 직접 다루는 게임 ---------- */
+    // 칠판에는 누를 수 없는 그림으로 보여 주고, 정답 공개 때는 APP_SOLVE로 푼 모양을 그린다.
+    function bellPlayHtml(raw, solved) {
+      const keep = mode;
+      mode = 'exam';
+      try {
+        const q = JSON.parse(JSON.stringify(raw));
+        const p = setupPlayer(800, q);
+        const note = solved && APP_SOLVE[q.kind] ? APP_SOLVE[q.kind](p) || '' : '';
+        p.locked = true;
+        return `<div class="bell-playfig">${BODIES[q.kind](p)}</div>${note ? `<p class="bell-playnote">${note}</p>` : ''}`;
+      } finally {
+        mode = keep;
+      }
+    }
+    function toBellPlay(raw) {
+      if (!BODIES[raw.kind] || !APP_SOLVE[raw.kind]) return null;
+      return { speech: raw.speech, explain: raw.explain || '', input: 'play', raw, prompt: '', visual: bellPlayHtml(raw, false), ansVisual: bellPlayHtml(raw, true), ansHtml: '' };
+    }
+
+
     /* ---------- 골든벨 문제: 다각형맨 문제를 '한 번에 답하는' 모양으로 ---------- */
     // input: 'choice'(보기 고르기, ans는 번호) 또는 'keypad'(수 쓰기, ans는 자연수)
     function toBell(raw) {
@@ -5118,7 +5180,7 @@
       if (q.kind === 'keypad') {
         return { ...base, input: 'keypad', prompt: q.prompt || '', visual: q.visual || '', lhs: q.lhs || '', unit: q.unit || '', ans: q.ans, ansHtml: `${q.ans}${q.unit === '°' ? '°' : q.unit ? ` ${q.unit}` : ''}` };
       }
-      return null;
+      return toBellPlay(raw);
     }
 
     // 고른 유형을 돌아가며 내고, 같은 문제는 다시 내지 않는다.
@@ -5340,14 +5402,14 @@
         return {
           // elapsed: 문제를 낸 뒤 지난 시간. 중간에 다시 들어온 태블릿도 처음부터 잰 시간으로 점수를 받는다.
           screen: 'q', round: bellRound(), no: BH.index + 1, total: BH.qs.length, seconds: left, elapsed: Date.now() - BH.openedAt,
-          q: { input: q.input, prompt: q.prompt, visual: q.visual, choices: q.choices, cols: q.cols, txt: q.txt, sign: q.sign, lhs: q.lhs, unit: q.unit, big: q.big }
+          q: q.input === 'play' ? { input: 'play', raw: q.raw, mix: q.id } : { input: q.input, prompt: q.prompt, visual: q.visual, choices: q.choices, cols: q.cols, txt: q.txt, sign: q.sign, lhs: q.lhs, unit: q.unit, big: q.big }
         };
       }
       if (BH.stage === 'reveal') {
         if (!s) return { screen: 'wait', emoji: '🔔', title: '다음 문제부터 함께 풀어요', message: '칠판을 봐요' };
         const standing = `지금 ${bellRankOf(id)}등 · ${s.points.toLocaleString()}점`;
         if (a && a.ok) return { screen: 'result', good: true, title: `정답! +${a.gained}점`, message: standing };
-        return { screen: 'result', good: false, title: a ? '아쉬워요' : '시간이 다 됐어요', answer: q.ansHtml, message: standing };
+        return { screen: 'result', good: false, title: a ? '아쉬워요' : '시간이 다 됐어요', answer: q.ansHtml, message: q.input === 'play' ? `정답은 칠판에서 봐요 · ${standing}` : standing };
       }
       if (BH.kind === 'exam') return bellExamEndView(id);
       const ranked = bellRanking();
@@ -5424,7 +5486,9 @@
       if (!p) return;
       const q = BH.qs[BH.index];
       let answer;
-      if (q.input === 'choice') {
+      if (q.input === 'play') {
+        answer = { ok: data.ok === true };
+      } else if (q.input === 'choice') {
         const c = Number(data.choice);
         if (!Number.isInteger(c) || c < 0 || c >= q.choices.length) return;
         answer = { choice: c, ok: c === q.ans };
@@ -6066,6 +6130,7 @@
       return `<div class="bell-qhead"><span class="bell-tag no">문제 ${BH.index + 1} / ${BH.qs.length}</span><span class="bell-tag">${ICONS[MIX_ITEMS[q.id].icon]}${q.label}</span></div>`;
     }
     function bellCardHtml(q, reveal) {
+      if (q.input === 'play') return reveal ? q.ansVisual : q.visual;
       let body = reveal && q.ansVisual ? q.ansVisual : q.visual || '';
       if (q.input === 'keypad') {
         const box = reveal ? `<span class="ans-box bell-ans">${N(q.ans)}</span>` : '<span class="ans-box"><span class="ph">?</span></span>';
@@ -6097,7 +6162,7 @@
           <div class="bell-main">
             ${bellQHeadHtml(q)}
             ${bellCardHtml(q, false)}
-            ${q.input === 'choice' ? bellChoicesHtml(q) : '<p class="bell-padnote">📝 태블릿 키패드로 답을 써요</p>'}
+            ${q.input === 'choice' ? bellChoicesHtml(q) : `<p class="bell-padnote">${q.input === 'play' ? '✋ 태블릿에서 직접 움직여 답해요 · 한 번만 낼 수 있어요' : '📝 태블릿 키패드로 답을 써요'}</p>`}
             <div class="bell-faces" id="bell-faces">${bellFacesHtml()}</div>
             <div class="bell-foot">
               <span class="bell-count" id="bell-count"></span>
@@ -6166,7 +6231,7 @@
 
     /* ---------- 학생 태블릿 ---------- */
     // race: 시간 대결 중이면 { round, score, correct, end, total, items, running, done }
-    const BP = { code: '', sock: null, me: null, status: 'closed', view: null, round: '', shownAt: 0, deadline: 0, total: 0, input: '', picked: -1, sent: false, expired: false, timer: null, ended: false, race: null, exam: null,
+    const BP = { code: '', sock: null, me: null, status: 'closed', view: null, round: '', shownAt: 0, deadline: 0, total: 0, input: '', picked: -1, sent: false, expired: false, timer: null, ended: false, race: null, exam: null, play: null,
       // 평가 방(QR에 exam=1)이면 이름 대신 번호로 들어간다
       byNo: PAGE_PARAMS.get('exam') === '1' };
     let bellMe = { name: '', avatar: '' };
@@ -6357,6 +6422,12 @@
       // 칠판이 시간 대결을 끝냈으면(일찍 마쳤거나 결과가 나왔으면) 하던 게임을 멈춘다.
       if (BP.race && BP.race.running && v.screen !== 'race') bellRaceStop();
       if (BP.exam && BP.exam.running && v.screen !== 'exam') bellExamStop();
+      if (BP.play && BP.play.running) {
+        const same = v.round && v.round === BP.play.round;
+        // 답을 낸 뒤 오는 '답을 냈어요'는 내가 만든 모양이 보이는 지금 화면을 그대로 둔다
+        if (same && v.screen === 'wait' && BP.sent) { BP.view = v; return; }
+        if (!(same && v.screen === 'q')) bellPlayStop();
+      }
       BP.view = v;
       if (v.screen === 'race') { bellRaceView(v); return; }
       if (v.screen === 'exam') { bellPadExam(v); return; }
@@ -6366,7 +6437,7 @@
         else bellPadBig('📝', '단원 평가 끝!', '수고했어요! 결과는 선생님이 알려 줄 거예요');
         return;
       }
-      if (v.screen === 'q') { bellPadQuestion(v); return; }
+      if (v.screen === 'q') { if (v.q && v.q.input === 'play') bellPadPlay(v); else bellPadQuestion(v); return; }
       if (v.screen === 'wait') { bellPadBig(v.emoji || '🔔', v.title, v.message); return; }
       if (v.screen === 'result') {
         blip(v.good ? 'ok' : 'no');
@@ -6439,7 +6510,7 @@
       return BP.input ? numHtml(BP.input) : '<span class="ph">?</span>';
     }
     function bellPadCanAnswer() {
-      return BP.view && BP.view.screen === 'q' && !BP.sent && !BP.expired && BP.sock;
+      return BP.view && BP.view.screen === 'q' && BP.view.q.input !== 'play' && !BP.sent && !BP.expired && BP.sock;
     }
     function bellPadSend(data) {
       BP.sent = true;
@@ -6469,6 +6540,86 @@
       if (!bellPadCanAnswer()) return;
       if (!BP.input || BP.input.endsWith('.')) { bellPadMsg('답을 끝까지 써 주세요.', 'hint'); return; }
       bellPadSend({ value: BP.input });
+    }
+
+
+    /* ---------- 골든벨: 직접 다루는 게임 (태블릿) ---------- */
+    // 칠판이 보낸 문제 하나를 원래 게임 화면(1명)으로 띄운다. 처음 낸 답만 받고, 맞았는지는 정답 공개 때 알려 준다.
+    function bellPadPlay(v) {
+      const pl = BP.play;
+      // 같은 문제를 다시 받으면(시간 연장, 다시 연결) 남은 시간만 맞춘다
+      if (pl && pl.round === v.round && pl.running) {
+        pl.end = Date.now() + Math.max(0, Number(v.seconds) || 0) * 1000;
+        pl.total = Math.max(pl.total, Math.ceil(Number(v.seconds) || 0));
+        if (BP.expired && pl.end > Date.now()) bellPlayReopen();
+        return;
+      }
+      clearInterval(BP.timer);
+      if (BP.round !== v.round) Object.assign(BP, { round: v.round, input: '', picked: -1, sent: false, expired: false, shownAt: Date.now() - (Number(v.elapsed) || 0) });
+      if (BP.sent) { bellPadBig('✋', '답을 냈어요!', '정답 공개를 기다려요'); return; }
+      const raw = v.q && v.q.raw;
+      if (!raw || !BODIES[raw.kind]) { bellPadBig('🔔', '칠판을 봐요', '이 문제는 칠판에서 함께 풀어요'); return; }
+      BP.expired = false;
+      BP.play = { round: v.round, running: true, end: Date.now() + Math.max(0, Number(v.seconds) || 0) * 1000, total: Math.max(1, Math.ceil(Number(v.seconds) || 0)), voice: voiceOn };
+      // 여러 태블릿이 한꺼번에 읽어 주면 교실이 시끄러우니 끈다(칠판이 읽어 준다)
+      if (voiceOn) toggleVoice();
+      mode = MIX_ITEMS[v.q.mix] ? v.q.mix : 'exam';
+      playerCount = 1;
+      scores = [0];
+      combos = [0];
+      players = [setupPlayer(0, raw)];
+      gameActive = true;
+      const M = MIX_ITEMS[v.q.mix];
+      document.getElementById('mode-title').innerHTML = `${M ? `<span class="ic">${ICONS[M.icon]}</span>` : ''}문제 ${Number(v.no)} / ${Number(v.total)}`;
+      document.getElementById('mode-sub').textContent = `방 ${BP.code} · 🔔 골든벨 · 한 번만 낼 수 있어요`;
+      document.body.classList.add('racing', 'bell-playing');
+      showScreen('game-screen');
+      renderPlayers();
+      clearInterval(timerId);
+      timeTotal = BP.play.total;
+      const tick = () => {
+        const p2 = BP.play;
+        if (!p2 || !p2.running) return;
+        timeLeft = Math.max(0, Math.ceil((p2.end - Date.now()) / 1000));
+        setTimerUi(timeLeft, Math.max(timeTotal, timeLeft));
+        if (timeLeft <= 0 && !BP.sent && !BP.expired) bellPlayTimeUp();
+      };
+      timerId = setInterval(tick, 250);
+      tick();
+    }
+    function bellPlayLock(msg) {
+      const p = players[0];
+      if (p) p.locked = true;
+      const cell = document.getElementById('cell-0');
+      if (cell) cell.classList.add('exam-sent');
+      setMsg(0, msg);
+    }
+    function bellPlayTimeUp() {
+      BP.expired = true;
+      bellPlayLock('⏰ 시간이 다 됐어요. 정답 공개를 기다려요');
+    }
+    function bellPlayReopen() {
+      BP.expired = false;
+      const p = players[0];
+      if (p) { p.locked = false; p.state = ''; p.message = START_MSG[p.q.kind] || START_MSG.choice; }
+      renderCell(0);
+    }
+    // award/miss가 부르면 처음 낸 답을 칠판에 보낸다
+    function bellPlayAnswer(ok) {
+      if (!BP.play || !BP.play.running || BP.sent || BP.expired) return;
+      BP.sent = true;
+      if (BP.sock) BP.sock.send({ t: 'input', data: { kind: 'answer', round: BP.round, ms: Date.now() - BP.shownAt, ok: ok === true } });
+      bellPlayLock('✋ 답을 냈어요! 정답 공개를 기다려요');
+      blip('tick');
+    }
+    function bellPlayStop() {
+      const pl = BP.play;
+      if (!pl || !pl.running) return;
+      pl.running = false;
+      stopAll();
+      if (pl.voice && !voiceOn) toggleVoice();
+      document.body.classList.remove('racing', 'bell-playing');
+      showScreen('bell-join-screen');
     }
 
     /* ---------- 시간 대결 (태블릿) ---------- */
