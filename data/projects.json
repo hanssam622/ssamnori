@@ -547,6 +547,34 @@
     ]
   },
   {
+    "id": "mafia-web",
+    "updatedAt": "2026-12-11",
+    "title": "마피아 게임 (웹)",
+    "category": "web-game",
+    "badge": "웹게임",
+    "thumbnail": "assets/thumbnails/mafia-web.png",
+    "description": "전자칠판 하나로 진행하거나 학생들이 태블릿으로 역할과 투표에 참여하는 교실 마피아 게임입니다.",
+    "actions": [
+      { "type": "play", "label": "바로 플레이", "url": "https://classroom-mafia.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "external", "label": "새 창", "url": "https://classroom-mafia.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "info", "label": "설명", "url": "https://classroom-mafia.thinkchain-hansang.workers.dev/guide.html", "downloadKey": "" }
+    ]
+  },
+  {
+    "id": "zombie-survival",
+    "updatedAt": "2026-12-11",
+    "title": "랜덤 좀비 서바이벌",
+    "category": "web-game",
+    "badge": "웹게임",
+    "thumbnail": "assets/thumbnails/zombie-survival.png",
+    "description": "우리 반 친구들이 캐릭터가 되는 좀비 학교 탈출 게임입니다. 선생님이 방을 열고 학생들이 함께 참여합니다.",
+    "actions": [
+      { "type": "play", "label": "바로 플레이", "url": "https://random-zombie-survival.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "external", "label": "새 창", "url": "https://random-zombie-survival.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "info", "label": "설명", "url": "programs/zombie-survival.html", "downloadKey": "" }
+    ]
+  },
+  {
     "id": "semman",
     "updatedAt": "2026-11-18",
     "title": "셈맨",
