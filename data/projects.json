@@ -561,6 +561,20 @@
     ]
   },
   {
+    "id": "zombie-survival-3d",
+    "updatedAt": "2026-12-13",
+    "title": "랜덤 좀비 서바이벌 3D",
+    "category": "web-game",
+    "badge": "웹게임",
+    "thumbnail": "assets/thumbnails/zombie-survival-3d.jpg",
+    "description": "우리 반 친구들과 3D 학교에서 좀비를 피해 구조기까지 달려 보세요. 마지막 한 명이 남을 때까지 겨루는 배틀로열도 즐길 수 있습니다.",
+    "actions": [
+      { "type": "play", "label": "바로 플레이", "url": "https://random-zombie-survival-3d.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "external", "label": "새 창", "url": "https://random-zombie-survival-3d.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "info", "label": "설명", "url": "programs/zombie-survival-3d.html", "downloadKey": "" }
+    ]
+  },
+  {
     "id": "zombie-survival",
     "updatedAt": "2026-12-11",
     "title": "랜덤 좀비 서바이벌",
