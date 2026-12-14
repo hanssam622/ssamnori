@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림 찾기 인쇄하기</title>
+<meta name="description" content="틀린그림 찾기와 숨은그림 찾기를 학년·반·이름 칸이 있는 A4 학습지와 정답지로 인쇄합니다.">
+<meta name="theme-color" content="#3d6b58">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233d6b58'/%3E%3Crect x='9' y='17' width='21' height='30' rx='4' fill='%23f6e7cb'/%3E%3Crect x='34' y='17' width='21' height='30' rx='4' fill='%23f6e7cb'/%3E%3Ccircle cx='44.5' cy='32' r='7' fill='none' stroke='%23f6c344' stroke-width='4'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="그림 찾기 인쇄하기">
+<meta property="og:description" content="틀린그림 찾기와 숨은그림 찾기를 학년·반·이름 칸이 있는 A4 학습지와 정답지로 인쇄합니다.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://hanssam622.github.io/ssamnori/games/geurim-chatgi/print.html">
+<meta property="og:url" content="https://hanssam622.github.io/ssamnori/games/geurim-chatgi/print.html">
+<meta property="og:image" content="https://hanssam622.github.io/ssamnori/games/geurim-chatgi/og.jpg">
+<script src="../../stats-config.js?v=20261213"></script>
+<script src="../../analytics.js?v=20261213"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+@page{size:A4 portrait;margin:0}
+:root{--bg:#e9e4d8;--panel:#fbf8f1;--ink:#2a2620;--soft:#6c655a;--line:#d6cfbf;--acc:#3d6b58;--mark:#f6c344;--red:#d8452f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--mark);outline-offset:2px}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:100vh}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
+.ui{background:var(--panel);border-right:1px solid var(--line);padding:18px 18px 28px;display:flex;flex-direction:column;gap:16px}
+@media(min-width:861px){.ui{position:sticky;top:0;height:100vh;overflow-y:auto}}
+.modes{display:flex;flex-wrap:wrap;gap:6px}
+.modes a{padding:3px 11px;border-radius:14px;color:var(--soft);text-decoration:none;font-size:13px;border:1px solid var(--line)}
+.modes a[aria-current=page]{background:var(--ink);color:#fff;border-color:var(--ink)}
+h1{font:400 30px/1.1 "Jua",sans-serif;margin:0}
+.ui h2{font:400 16px/1.2 "Jua",sans-serif;margin:0 0 6px;color:var(--soft)}
+.seg{display:flex;border-radius:22px;background:#ece6d8;padding:3px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:19px;background:transparent;font-size:15px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.checks{display:flex;flex-direction:column;gap:6px}
+.checks label{display:flex;align-items:center;gap:8px;min-height:32px}
+.checks input{width:18px;height:18px;accent-color:var(--acc)}
+.pickhead{display:flex;align-items:center;gap:8px}
+.pickhead h2{flex:1;margin:0}
+.mini{border:1px solid var(--line);background:#fff;border-radius:14px;padding:2px 10px;font-size:13px}
+.group{margin-top:8px}
+.group b{display:block;font:400 14px/1.2 "Jua",sans-serif;color:var(--acc);margin:6px 0 6px}
+.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:860px){.thumbs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.thumbs label{position:relative;display:block;border-radius:9px;overflow:hidden;border:3px solid transparent;background:#ddd5c4;cursor:pointer}
+.thumbs label:has(input:checked){border-color:var(--acc)}
+.thumbs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.thumbs span{display:block;padding:3px 6px 4px;font-size:12.5px;line-height:1.25;background:#fff}
+.thumbs input{position:absolute;left:6px;top:6px;width:20px;height:20px;accent-color:var(--acc)}
+.sum{font-size:14px;color:var(--soft)}
+.go{min-height:52px;border:0;border-radius:26px;background:var(--acc);color:#fff;font:400 20px/1 "Jua",sans-serif}
+.go:disabled{opacity:.45;cursor:default}
+.tip{font-size:12.5px;color:var(--soft);margin:0}
+.preview{padding:22px 18px 40px;overflow-x:auto}
+.pages{display:flex;flex-direction:column;align-items:center;gap:18px;zoom:var(--z,1)}
+.empty{color:var(--soft);text-align:center;padding:60px 0}
+
+/* A4 pages */
+.page{width:210mm;height:297mm;padding:12mm 12mm 10mm;background:#fff;color:#1a1a1a;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.ph{display:flex;align-items:flex-end;gap:6mm;border-bottom:.6mm solid #1a1a1a;padding-bottom:2.5mm}
+.ph .t{flex:1}
+.ph .k{font-size:3.4mm;color:#555}
+.ph h2{font:400 8.4mm/1.1 "Jua",sans-serif;margin:.6mm 0 0}
+.who{display:flex;gap:3mm;font-size:3.8mm;white-space:nowrap;padding-bottom:.6mm}
+.who span{display:inline-block;border-bottom:.3mm solid #1a1a1a;min-width:9mm;margin-left:1mm}
+.who .nm span{min-width:30mm}
+.ask{margin:3mm 0 3.2mm;font-size:4.1mm;display:flex;align-items:center;gap:3mm}
+.ask b{color:var(--red)}
+.ask .tally{margin-left:auto;display:flex;gap:1.4mm}
+.ask .tally i{width:4.6mm;height:4.6mm;border:.35mm solid #1a1a1a;border-radius:50%}
+.pp{position:relative;margin:0 auto;border:.4mm solid #1a1a1a;border-radius:2mm;overflow:hidden}
+.pp img{display:block;width:100%;height:100%;object-fit:cover}
+.pp figcaption{position:absolute;left:2mm;top:2mm;padding:.4mm 2.4mm;border-radius:2mm;background:#fff;border:.3mm solid #1a1a1a;font-size:3.3mm}
+.spot .pp{height:113mm;width:150.7mm}
+.spot .pp + .pp{margin-top:4mm}
+.hid .pp{width:186mm;height:139.5mm}
+.find{margin-top:4mm;border:.4mm solid #1a1a1a;border-radius:3mm;padding:3mm 4mm;flex:1;display:flex;flex-direction:column}
+.find h3{font:400 5mm/1 "Jua",sans-serif;margin:0 0 2.5mm}
+.find ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:2.5mm;flex:1}
+.find li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2mm;border:.25mm dashed #999;border-radius:2.4mm;font-size:4mm;position:relative}
+.find li img{width:19mm;height:19mm;object-fit:contain}
+.find li::after{content:"";position:absolute;right:2mm;top:2mm;width:4mm;height:4mm;border:.3mm solid #1a1a1a;border-radius:.8mm}
+.pf{margin-top:auto;padding-top:2mm;font-size:3mm;color:#777;display:flex;justify-content:space-between}
+.key h2{font:400 8mm/1.1 "Jua",sans-serif;margin:0}
+.key .ans{display:grid;grid-template-columns:118mm 1fr;gap:5mm;margin-top:5mm;padding-top:4mm;border-top:.3mm solid #bbb}
+.key .ph + .ans{border-top:0;padding-top:0}
+.key .ans h3{grid-column:1/-1;font:400 5mm/1.1 "Jua",sans-serif;margin:0}
+.key .pp{width:118mm;height:88.5mm;margin:0}
+.key ol{margin:0;padding-left:5.5mm;font-size:3.7mm;line-height:1.55}
+.pp svg{position:absolute;inset:0;width:100%;height:100%}
+.pp svg ellipse{fill:none;stroke:var(--red);stroke-width:3.2}
+.pp svg .bd{fill:var(--red)}
+.pp svg text{fill:#fff;font:700 22px "Gowun Dodum",sans-serif;text-anchor:middle;dominant-baseline:central}
+
+@media print{
+  body{background:#fff}
+  .app{display:block}
+  .ui{display:none}
+  .preview{padding:0;overflow:visible}
+  .pages{zoom:1;gap:0;display:block}
+  .page{box-shadow:none;break-after:page}
+  .page:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="ui">
+    <nav class="modes" aria-label="놀이 고르기"><a href="index.html">틀린그림 찾기</a><a href="hidden.html">숨은그림 찾기</a><a href="light.html">조명 실험</a><a href="print.html" aria-current="page">인쇄하기</a></nav>
+    <h1>인쇄하기</h1>
+    <div><h2>종류</h2><div class="seg" role="group" aria-label="종류"><button id="kSpot" aria-pressed="true">틀린그림 찾기</button><button id="kHid" aria-pressed="false">숨은그림 찾기</button></div></div>
+    <div id="verBox"><h2>그림</h2><div class="seg" role="group" aria-label="그림 종류"><button id="vLine" aria-pressed="true">색칠용(선 그림)</button><button id="vColor" aria-pressed="false">컬러</button></div></div>
+    <div class="checks">
+      <label><input type="checkbox" id="oName" checked>학년·반·이름 칸 넣기</label>
+      <label><input type="checkbox" id="oKey" checked>맨 뒤에 정답지 붙이기</label>
+      <label><input type="checkbox" id="oItems" checked><span id="oItemsTxt">찾을 물건 그림 넣기</span></label>
+    </div>
+    <div>
+      <div class="pickhead"><h2>그림 고르기</h2><button class="mini" id="all">모두</button><button class="mini" id="none">비우기</button></div>
+      <div id="pick"></div>
+    </div>
+    <p class="sum" id="sum"></p>
+    <button class="go" id="go">인쇄하기</button>
+    <p class="tip">A4 세로로 맞춰 두었어요. 인쇄 창에서 배율은 ‘기본값(100%)’, 머리글·바닥글은 끄면 깔끔하게 나와요. ‘PDF로 저장’을 고르면 파일로도 받을 수 있어요.</p>
+  </aside>
+  <main class="preview" id="preview"><div class="pages" id="pages"></div></main>
+</div>
+
+<script src="data.js"></script>
+<script src="hidden-data.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPOT = (window.SCENES || []).filter(s => s.answers);
+const SETS = window.SETS || [];
+const HID = (window.HIDDEN || []).filter(s => s.answers && s.answers.length);
+const KEY = 'printpic-v1';
+const hot = window.claude?.hot;
+let o = { kind: 'spot', ver: 'line', name: true, key: true, items: true, sel: { spot: [], hidden: [] } };
+try { Object.assign(o, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+const list = () => o.kind === 'spot' ? SPOT : HID;
+const chosen = () => list().filter(s => o.sel[o.kind].includes(s.id));
+const setTitle = s => (SETS.find(g => g.id === (s.set || 'cozy')) || {}).title || '';
+
+function fromHash() {
+  const m = /^#(spot|hidden):([\w,-]+)$/.exec(location.hash);
+  if (!m) return;
+  o.kind = m[1];
+  const want = m[2].split(',');
+  const ids = (m[1] === 'spot' ? SPOT : HID).filter(s => want.some(w => s.id.startsWith(w))).map(s => s.id);
+  if (ids.length) o.sel[o.kind] = ids;
+}
+
+function controls() {
+  $('kSpot').setAttribute('aria-pressed', o.kind === 'spot');
+  $('kHid').setAttribute('aria-pressed', o.kind === 'hidden');
+  $('kHid').disabled = !HID.length;
+  $('verBox').hidden = o.kind !== 'hidden';
+  $('vLine').setAttribute('aria-pressed', o.ver === 'line');
+  $('vColor').setAttribute('aria-pressed', o.ver === 'color');
+  $('oName').checked = o.name; $('oKey').checked = o.key; $('oItems').checked = o.items;
+  $('oItems').closest('label').hidden = o.kind !== 'hidden';
+  const groups = o.kind === 'spot'
+    ? SETS.map(g => ({ title: g.title, items: SPOT.filter(s => (s.set || 'cozy') === g.id) })).filter(g => g.items.length)
+    : [{ title: '', items: HID }];
+  $('pick').innerHTML = groups.map(g => `<div class="group">${g.title ? `<b>${esc(g.title)}</b>` : ''}<div class="thumbs">${g.items.map(s =>
+    `<label><input type="checkbox" value="${esc(s.id)}" ${o.sel[o.kind].includes(s.id) ? 'checked' : ''}><img src="img/${esc(s.id)}-t.webp" alt="" loading="lazy"><span>${esc(s.title)}</span></label>`).join('')}</div></div>`).join('');
+}
+
+const who = () => o.name ? `<div class="who"><div><span></span>학년</div><div><span></span>반</div><div><span></span>번</div><div class="nm">이름<span></span></div></div>` : '';
+const foot = (left, right) => `<div class="pf"><span>${esc(left)}</span><span>${esc(right)}</span></div>`;
+
+function rings(ans, w = 1000, h = 750) {
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${ans.map((a, i) => {
+    const cx = a.x * w, cy = a.y * h, rx = a.rx * w, ry = a.ry * h;
+    const bx = cx + rx * 0.72, by = cy - ry * 0.72;
+    return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><circle class="bd" cx="${bx}" cy="${by}" r="16"/><text x="${bx}" y="${by}">${i + 1}</text>`;
+  }).join('')}</svg>`;
+}
+
+function spotPage(s, n, total) {
+  return `<section class="page spot"><div class="ph"><div class="t"><div class="k">틀린그림 찾기 · ${esc(setTitle(s))}</div><h2>${esc(s.title)}</h2></div>${who()}</div>
+    <p class="ask"><span>두 그림에서 달라진 곳 <b>${s.answers.length}군데</b>를 찾아 아래 그림에 ○표 하세요.</span><span class="tally">${'<i></i>'.repeat(s.answers.length)}</span></p>
+    <figure class="pp"><img src="img/${esc(s.id)}-a.webp" alt=""><figcaption>원래 그림</figcaption></figure>
+    <figure class="pp"><img src="img/${esc(s.id)}-b.webp" alt=""><figcaption>바뀐 그림</figcaption></figure>
+    ${foot(s.place, `${n} / ${total}`)}</section>`;
+}
+
+function hidPage(s, n, total) {
+  const img = o.ver === 'color' && s.color ? `${s.id}-color` : `${s.id}-line`;
+  const items = s.answers.map(a => `<li>${o.items && a.item ? `<img src="img/icons/${esc(a.item)}.webp" alt="" onerror="this.remove()">` : ''}<span>${esc(a.label)}</span></li>`).join('');
+  const ask = o.ver === 'color' || !s.color
+    ? `그림 속에 숨어 있는 물건 <b>${s.answers.length}개</b>를 찾아 ○표 하세요.`
+    : `그림 속에 숨어 있는 물건 <b>${s.answers.length}개</b>를 찾아 ○표 하고, 예쁘게 색칠해 보세요.`;
+  return `<section class="page hid"><div class="ph"><div class="t"><div class="k">숨은그림 찾기</div><h2>${esc(s.title)}</h2></div>${who()}</div>
+    <p class="ask"><span>${ask}</span></p>
+    <figure class="pp"><img src="img/${esc(img)}.webp" alt=""></figure>
+    <div class="find"><h3>찾을 물건</h3><ul>${items}</ul></div>
+    ${foot(s.place, `${n} / ${total}`)}</section>`;
+}
+
+function keyPages(items, total, start) {
+  const out = [];
+  for (let i = 0; i < items.length; i += 2) {
+    const blocks = items.slice(i, i + 2).map(s => {
+      const img = o.kind === 'spot' ? `${s.id}-b` : (o.ver === 'color' && s.color ? `${s.id}-color` : `${s.id}-line`);
+      return `<div class="ans"><h3>${esc(s.title)}</h3><figure class="pp"><img src="img/${esc(img)}.webp" alt="">${rings(s.answers)}</figure><ol>${s.answers.map(a => `<li>${esc(a.label)}</li>`).join('')}</ol></div>`;
+    }).join('');
+    out.push(`<section class="page key"><div class="ph"><div class="t"><div class="k">${o.kind === 'spot' ? '틀린그림 찾기' : '숨은그림 찾기'}</div><h2>정답</h2></div></div>${blocks}${foot('선생님용', `${start + out.length} / ${total}`)}</section>`);
+  }
+  return out;
+}
+
+function render() {
+  controls();
+  const items = chosen();
+  const keyN = o.key ? Math.ceil(items.length / 2) : 0, total = items.length + keyN;
+  const pages = items.map((s, i) => o.kind === 'spot' ? spotPage(s, i + 1, total) : hidPage(s, i + 1, total));
+  if (o.key && items.length) pages.push(...keyPages(items, total, items.length + 1));
+  $('pages').innerHTML = pages.join('') || '<p class="empty">왼쪽에서 인쇄할 그림을 골라 주세요.</p>';
+  $('sum').textContent = items.length ? `A4 세로 ${total}쪽 — 학습지 ${items.length}쪽${keyN ? ` + 정답지 ${keyN}쪽` : ''}` : '';
+  $('go').disabled = !items.length;
+  fit();
+}
+
+function fit() {
+  const w = $('preview').clientWidth - 36, px = 210 * 96 / 25.4;
+  $('pages').style.setProperty('--z', Math.min(1, w / px).toFixed(3));
+}
+
+$('kSpot').addEventListener('click', () => { o.kind = 'spot'; save(); render(); });
+$('kHid').addEventListener('click', () => { o.kind = 'hidden'; save(); render(); });
+$('vLine').addEventListener('click', () => { o.ver = 'line'; save(); render(); });
+$('vColor').addEventListener('click', () => { o.ver = 'color'; save(); render(); });
+['oName', 'oKey', 'oItems'].forEach(id => $(id).addEventListener('change', e => { o[{ oName: 'name', oKey: 'key', oItems: 'items' }[id]] = e.target.checked; save(); render(); }));
+$('pick').addEventListener('change', e => {
+  if (e.target.type !== 'checkbox') return;
+  const ids = new Set(o.sel[o.kind]);
+  e.target.checked ? ids.add(e.target.value) : ids.delete(e.target.value);
+  o.sel[o.kind] = list().map(s => s.id).filter(id => ids.has(id));
+  save(); render();
+});
+$('all').addEventListener('click', () => { o.sel[o.kind] = list().map(s => s.id); save(); render(); });
+$('none').addEventListener('click', () => { o.sel[o.kind] = []; save(); render(); });
+$('go').addEventListener('click', async () => {
+  const imgs = [...$('pages').querySelectorAll('img')];
+  imgs.forEach(i => { i.loading = 'eager'; });
+  $('go').disabled = true; $('go').textContent = '그림 준비 중…';
+  await Promise.all(imgs.map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
+  await document.fonts?.ready;
+  $('go').disabled = false; $('go').textContent = '인쇄하기';
+  window.print();
+});
+window.addEventListener('resize', fit);
+window.addEventListener('hashchange', () => { fromHash(); save(); render(); });
+
+function start(data) {
+  if (data && data.o) o = data.o;
+  if (!HID.length) o.kind = 'spot';
+  fromHash();
+  if (!o.sel[o.kind].length && list().length) o.sel[o.kind] = [list()[0].id];
+  render();
+}
+hot?.snapshot?.(() => ({ o }));
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
