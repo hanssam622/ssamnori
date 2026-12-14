@@ -17,6 +17,7 @@
 <meta property="og:image" content="https://hanssam622.github.io/ssamnori/games/geurim-chatgi/og.jpg">
 <script src="../../stats-config.js?v=20261213"></script>
 <script src="../../analytics.js?v=20261213"></script>
+<script src="../../assets/game-home-link.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -112,6 +113,8 @@ a.btn.solid{color:var(--wood)}
 .sheet .btn{border-color:var(--line);color:var(--line)}
 .sheet .btn.solid{background:var(--accent);border-color:var(--accent);color:var(--ink)}
 footer{color:var(--soft);font-size:13px;padding:14px 0 26px}
+footer .linkbtn{background:none;border:0;padding:0;margin-left:10px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+footer .linkbtn:hover{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.miss{opacity:0}}
 </style>
 </head>
@@ -125,6 +128,7 @@ footer{color:var(--soft);font-size:13px;padding:14px 0 26px}
       <div class="chip" title="걸린 시간"><time id="clock">0:00</time></div>
       <div class="chip" title="찾은 개수"><span id="count">0/8</span></div>
       <div class="seg" role="group" aria-label="그림 종류"><button id="vColor" aria-pressed="true">컬러</button><button id="vLine" aria-pressed="false">색칠용</button></div>
+      <button class="btn" id="restartBtn" title="찾은 곳을 지우고 처음부터 다시 찾아요">처음부터</button>
       <button class="btn" id="hintBtn">힌트 3</button>
       <button class="btn" id="revealBtn">정답 보기</button>
       <a class="btn solid" id="printLink" href="print.html">인쇄</a>
@@ -149,7 +153,7 @@ footer{color:var(--soft);font-size:13px;padding:14px 0 26px}
     <div class="strip" id="strip"></div>
   </div>
 </section>
-<footer class="wrap">그림: 나노바나나3(gemini-nano-banana-3)로 선 그림을 그리고 물건을 숨긴 뒤 같은 그림에 색을 입혔어요 · 숨은 자리는 원본과 편집본의 픽셀 차이로 확정했어요</footer>
+<footer class="wrap">그림: 나노바나나3(gemini-nano-banana-3)로 선 그림을 그리고 물건을 숨긴 뒤 같은 그림에 색을 입혔어요 · 숨은 자리는 원본과 편집본의 픽셀 차이로 확정했어요<button class="linkbtn" id="wipe">기록 모두 지우기</button></footer>
 
 <div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
   <div class="sheet">
@@ -176,14 +180,17 @@ const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) +
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const fresh = () => ({ found: [], revealed: false, misses: 0, hints: 0, elapsed: 0, done: false });
+// a finished picture keeps only its best time; the next visit starts a new round
+const restart = id => { const best = store[id]?.best ?? null; store[id] = Object.assign(fresh(), { best }); save(); };
+const migrate = () => Object.entries(store).forEach(([k, t]) => { if (t && typeof t === 'object' && t.done && !t.revealed && t.best == null) t.best = t.elapsed; });
 const state = id => store[id] || (store[id] = fresh());
 const view = () => (store._view === 'line' ? 'line' : 'color');
 const num = s => s.id.slice(0, 3);
 
 function strip() {
   $('strip').innerHTML = S.map((s, i) => {
-    const t = store[s.id], n = t ? t.found.length : 0, ok = t && t.done && !t.revealed;
-    return `<button class="card" data-i="${i}" aria-current="${i === cur}"><div class="th"><img src="img/${esc(s.id)}-t.webp" alt="" loading="lazy"><span class="st ${ok ? 'ok' : ''}">${ok ? '완료 ' + fmt(t.elapsed) : n + '/' + s.answers.length}</span></div><p>${esc(s.title)}<small>${esc(s.place)}</small></p></button>`;
+    const t = store[s.id], n = t ? t.found.length : 0, ok = t?.best != null;
+    return `<button class="card" data-i="${i}" aria-current="${i === cur}"><div class="th"><img src="img/${esc(s.id)}-t.webp" alt="" loading="lazy"><span class="st ${ok ? 'ok' : ''}">${ok && !(n && !t.done) ? '완료 ' + fmt(t.best) : n + '/' + s.answers.length}</span></div><p>${esc(s.title)}<small>${esc(s.place)}</small></p></button>`;
   }).join('');
 }
 
@@ -207,6 +214,7 @@ function hud(freshIdx = -1) {
   $('hintBtn').textContent = `힌트 ${left}`;
   $('hintBtn').disabled = left <= 0 || st.done;
   $('revealBtn').disabled = st.done;
+  $('restartBtn').disabled = !(st.found.length || st.revealed || st.hints || st.done);
   $('items').innerHTML = s.answers.map((a, i) => {
     const got = st.found.includes(i), cls = [got ? 'got' : '', i === freshIdx ? 'new' : '', st.revealed && !got ? 'rv' : ''].join(' ');
     const icon = a.item ? `<img src="img/icons/${esc(a.item)}.webp" alt="" onerror="this.remove()">` : '';
@@ -234,6 +242,7 @@ function load(i, push = true) {
   cur = (i + S.length) % S.length;
   const s = S[cur];
   st = state(s.id);
+  if (st.done) { restart(s.id); st = store[s.id]; }
   $('stitle').textContent = s.title;
   $('splace').textContent = s.place;
   $('imgLine').src = `img/${s.id}-line.webp`;
@@ -292,9 +301,11 @@ function press(e) {
 }
 
 function finish() {
+  const prev = st.best;
+  if (!st.revealed) st.best = prev == null ? st.elapsed : Math.min(prev, st.elapsed);
   st.done = true; clearInterval(tick); save(); hud(); strip();
-  $('doneTitle').textContent = st.revealed ? '정답을 모두 확인했어요' : '다 찾았어요!';
-  $('doneSub').textContent = S[cur].title;
+  $('doneTitle').textContent = st.revealed ? '정답을 모두 확인했어요' : prev != null && st.elapsed < prev ? '새 기록이에요!' : '다 찾았어요!';
+  $('doneSub').textContent = S[cur].title + (st.best != null && prev != null ? ` · 최고 기록 ${fmt(st.best)}` : '');
   $('dTime').textContent = fmt(st.elapsed);
   $('dMiss').textContent = st.misses;
   $('dHint').textContent = st.hints;
@@ -324,7 +335,12 @@ $('revealBtn').addEventListener('click', () => { if (st.done) return; st.reveale
 $('prev').addEventListener('click', () => load(cur - 1));
 $('next').addEventListener('click', () => load(cur + 1));
 $('goNext').addEventListener('click', () => load(cur + 1));
-$('again').addEventListener('click', () => { store[S[cur].id] = fresh(); save(); load(cur); });
+$('again').addEventListener('click', () => { restart(S[cur].id); load(cur); });
+$('restartBtn').addEventListener('click', () => { restart(S[cur].id); load(cur); });
+$('wipe').addEventListener('click', () => {
+  if (!confirm('이 브라우저에 저장된 찾기 기록(찾은 곳, 걸린 시간, 최고 기록)을 모두 지울까요?')) return;
+  store = store._view ? { _view: store._view } : {}; save(); load(cur);
+});
 $('done').addEventListener('click', e => { if (e.target.id === 'done') $('done').classList.remove('on'); });
 $('strip').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) load(+c.dataset.i); });
 document.addEventListener('keydown', e => {
@@ -340,6 +356,7 @@ window.addEventListener('hashchange', () => { const i = fromHash(); if (i !== cu
 
 function start(data) {
   if (data && data.store) store = data.store;
+  migrate();
   if (!S.length) { $('stitle').textContent = '아직 준비된 그림이 없어요'; return; }
   load(fromHash());
 }
@@ -347,6 +364,5 @@ hot?.snapshot?.(() => ({ store }));
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 }
 </script>
-<script src="../../assets/game-home-link.js" defer></script>
 </body>
 </html>
