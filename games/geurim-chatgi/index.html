@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>틀린그림 찾기</title>
-<meta name="description" content="나란히 놓인 두 그림에서 달라진 곳 7군데를 찾는 틀린그림 찾기입니다. ‘아늑한 집과 마을’ 10장, ‘우리 초등학교’ 10장, 모두 20장이 들어 있고 힌트와 정답 보기, 기록이 남습니다.">
+<meta name="description" content="나란히 놓인 두 그림에서 달라진 곳 7군데를 찾는 틀린그림 찾기입니다. ‘아늑한 집과 마을’ 10장, ‘우리 초등학교’ 10장, ‘신나는 나들이’ 10장, 모두 30장이 들어 있고 힌트와 정답 보기, 기록이 남습니다.">
 <meta name="theme-color" content="#3d6b58">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233d6b58'/%3E%3Crect x='9' y='17' width='21' height='30' rx='4' fill='%23f6e7cb'/%3E%3Crect x='34' y='17' width='21' height='30' rx='4' fill='%23f6e7cb'/%3E%3Ccircle cx='44.5' cy='32' r='7' fill='none' stroke='%23f6c344' stroke-width='4'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="틀린그림 찾기">
-<meta property="og:description" content="나란히 놓인 두 그림에서 달라진 곳 7군데를 찾는 틀린그림 찾기입니다. ‘아늑한 집과 마을’ 10장, ‘우리 초등학교’ 10장, 모두 20장이 들어 있고 힌트와 정답 보기, 기록이 남습니다.">
+<meta property="og:description" content="나란히 놓인 두 그림에서 달라진 곳 7군데를 찾는 틀린그림 찾기입니다. ‘아늑한 집과 마을’ 10장, ‘우리 초등학교’ 10장, ‘신나는 나들이’ 10장, 모두 30장이 들어 있고 힌트와 정답 보기, 기록이 남습니다.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://hanssam622.github.io/ssamnori/games/geurim-chatgi/index.html">
 <meta property="og:url" content="https://hanssam622.github.io/ssamnori/games/geurim-chatgi/index.html">
@@ -24,9 +24,11 @@
 <style>
 :root{color-scheme:dark;--bg:#a83f36;--deep:#7d2b25;--wood:#4f2e20;--ink:#fff4e2;--soft:#f3d9c0;--paper:#f6e7cb;--mark:#f6c344;--line:#3a1f15;--accent:#a83f36;--slot:#5f3a29}
 :root[data-set=school]{--bg:#3d6b58;--deep:#2b5042;--wood:#25372f;--soft:#d6e6d8;--line:#1b2a23;--accent:#3d6b58;--slot:#33493f}
+:root[data-set=travel]{--bg:#3b4b75;--deep:#293556;--wood:#1d253d;--soft:#d4dff5;--line:#141a2b;--accent:#3b4b75;--slot:#2c3a5e}
 :root[data-theme=dark]{--bg:#6a2420;--deep:#4e1a17;--wood:#2e1a12}
 :root[data-theme=dark][data-set=school]{--bg:#2b4b3f;--deep:#1f392f;--wood:#18241f}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#6a2420;--deep:#4e1a17;--wood:#2e1a12}:root[data-set=school]:not([data-theme=light]){--bg:#2b4b3f;--deep:#1f392f;--wood:#18241f}}
+:root[data-theme=dark][data-set=travel]{--bg:#273352;--deep:#1c253d;--wood:#141a2b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#6a2420;--deep:#4e1a17;--wood:#2e1a12}:root[data-set=school]:not([data-theme=light]){--bg:#2b4b3f;--deep:#1f392f;--wood:#18241f}:root[data-set=travel]:not([data-theme=light]){--bg:#273352;--deep:#1c253d;--wood:#141a2b}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{transition:background-color .4s;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -159,7 +161,7 @@ footer .linkbtn:hover{color:var(--ink)}
   </div>
 </div>
 
-<script src="data.js"></script>
+<script src="data.js?v=20261215"></script>
 <script>
 {
 const S = (window.SCENES || []).filter(s => s.answers);
