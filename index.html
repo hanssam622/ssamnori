@@ -47,7 +47,7 @@
   <!-- CSS Stylesheet -->
   <link rel="stylesheet" href="styles.css?v=20260914b">
 </head>
-<body>
+<body class="card-stats-visible">
 
   <!-- Header Navigation -->
   <header class="header">
@@ -512,17 +512,30 @@
     </section>
   </main>
 
-  <button class="stats-toggle" id="stats-toggle" type="button" aria-label="카드 통계 보기" aria-pressed="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <path d="M4 19V9M10 19V5M16 19v-7M22 19V3" />
-    </svg>
-    <span class="stats-toggle-label">통계 보기</span>
-  </button>
+  <dialog id="stats-login" aria-label="상세 통계">
+    <form>
+      <strong>상세 통계</strong>
+      <input type="password" required placeholder="관리자 비밀번호" aria-label="관리자 비밀번호" autocomplete="current-password">
+      <output role="alert"></output>
+      <div><button type="button">취소</button> <button type="submit">확인</button></div>
+    </form>
+  </dialog>
+  <style>
+    #stats-login { border:0;border-radius:8px;padding:24px;color:#172132;background:white }
+    #stats-login::backdrop { background:#0008 }
+    #stats-login form { display:grid;gap:14px }
+    #stats-login input { padding:10px;border:1px solid #aaa;border-radius:5px;font-size:16px }
+    #stats-login output { color:#ad2121;font-size:14px }
+    #stats-login div { text-align:right }
+    #stats-login button { padding:8px 16px;border:0;border-radius:5px;cursor:pointer;background:#eee;color:#222 }
+    #stats-login button[type=submit] { background:#1556b8;color:white }
+  </style>
+  <button id="stats-lock" class="stats-toggle" style="display:none" type="button">상세 통계 잠그기</button>
 
   <!-- Footer -->
   <footer class="footer">
     <div class="container">
-      <span class="footer-logo">쌤노리</span>
+      <button type="button" id="stats-trigger" class="footer-logo" style="border:none;background:none;user-select:none">쌤노리</button>
       <div class="footer-links">
         <a href="https://github.com/achuhanssam" target="_blank" class="footer-link">GitHub</a>
         <button type="button" class="footer-link footer-copy-email" data-email="hansanghyeon622@gmail.com" aria-label="이메일 주소 복사">hansanghyeon622@gmail.com</button>
@@ -542,7 +555,7 @@
 
   <!-- JS Controller -->
   <script src="stats-config.js?v=20260914b"></script>
-  <script src="analytics.js?v=20261215live"></script>
+  <script src="analytics.js?v=20261215private"></script>
   <script src="app.js?v=20261104"></script>
 </body>
 </html>

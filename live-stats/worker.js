@@ -6,26 +6,33 @@ const apps = new Map([
   ['random-zombie-survival', 'zombie-survival'],
   ['random-zombie-survival-3d', 'zombie-survival-3d'],
 ].map(([host,id]) => ['https://' + host + '.thinkchain-hansang.workers.dev', id]));
-const allowed = new Set('home squareman decimalman shapeman graphman-line polygonman fractionman shapeman-move geurim-chatgi graphman gugudan semman calcman angleman seat mindmap tlog ieon batchnuki mininori duckqr dun-podo-escape class-mafia'.split(' '));
+const allowed = new Set('home squareman decimalman shapeman graphman-line polygonman fractionman shapeman-move geurim-chatgi graphman gugudan semman calcman angleman'.split(' '));
+const external = new Set(apps.values());
 
 export class Counts extends DurableObject {
-  async report(ids) {
+  async report(ids, privateView = false) {
     const minute = Math.floor(Date.now()/60000);
+    const day = Math.floor((minute + 540)/1440);
+    const today = {};
     const recent = {};
     const totals = {};
     for (const id of ids) {
       const row = await this.ctx.storage.get(id) || {total:0, buckets:{}};
       row.total++;
+      row.today = row.day === day ? row.today + 1 : 1;
+      row.day = day;
       row.buckets[minute] = (row.buckets[minute] || 0) + 1;
       for (const key in row.buckets) if (+key <= minute-5) delete row.buckets[key];
       await this.ctx.storage.put(id,row);
     }
     if (ids.length) return null;
     for (const [id,row] of await this.ctx.storage.list()) {
-      totals[id] = row.total;
+      if (external.has(id)) totals[id] = row.total;
+      if (!privateView || !(allowed.has(id) || external.has(id))) continue;
+      today[id] = row.day === day ? row.today : 0;
       recent[id] = Object.entries(row.buckets).reduce((n,[m,v]) => n + (+m > minute-5 ? v : 0),0);
     }
-    return {totals,recent};
+    return privateView ? {totals,recent,today} : {totals};
   }
 }
 
@@ -36,6 +43,16 @@ export default {
     const stub = env.COUNTS.get(env.COUNTS.idFromName('public'));
     if (req.method === 'GET') return Response.json(await stub.report([]),{headers});
     if (req.method !== 'POST') return new Response(null,{status:405});
+    if (new URL(req.url).pathname === '/details') {
+      if (origin !== site || !env.ADMIN_PASSWORD || Number(req.headers.get('Content-Length')) > 128)
+        return new Response(null,{status:403,headers});
+      const bytes = new TextEncoder();
+      const expected = bytes.encode(env.ADMIN_PASSWORD);
+      const given = bytes.encode(await req.text());
+      if (given.length !== expected.length || !crypto.subtle.timingSafeEqual(given,expected))
+        return new Response(null,{status:401,headers});
+      return Response.json(await stub.report([],true),{headers});
+    }
     const ids = origin === site
       ? [...new Set(new URL(req.url).pathname.slice(1).split(','))].filter(id=>allowed.has(id))
       : [apps.get(origin)].filter(Boolean);

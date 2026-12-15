@@ -86,23 +86,7 @@
   }
   const path = location.pathname.match(/^\/ssamnori\/games\/([^/]+)\/(?:index\.html)?$/);
   if (path) record(path[1]);
-  const seen = new Set();
-  const observer = new IntersectionObserver(entries => {
-    const ids = [];
-    for (const entry of entries) {
-      if (entry.intersectionRatio < 0.5) continue;
-      const id = entry.target.querySelector('[data-stats-download]')?.dataset.statsProject;
-      if (id && !seen.has(id)) {
-        seen.add(id);
-        ids.push(id);
-      }
-    }
-    if (ids.length) record(ids.join(','));
-  }, {threshold:0.5});
-  function observeCards() {
-    observer.disconnect();
-    document.querySelectorAll('[data-stats-download]').forEach(el => observer.observe(el.closest('article')));
-  }
+  let details;
   function renderCardStats(stats) {
     document.querySelectorAll('[data-stats-project]').forEach((container) => {
       const gameId = container.dataset.statsGame;
@@ -115,11 +99,10 @@
       }
       const externalViews = stats.externalViews;
       const projectId = container.dataset.statsProject;
-      const tracked = newApps.includes(projectId) || downloadId;
+      const tracked = newApps.includes(projectId);
       if (tracked) {
-        const label = downloadId ? '카드 노출' : '시작 화면 조회';
         const count = live ? formatNumber(live.totals[projectId]) : '—';
-        items.push(`<span class="card-stat" title="${label} · 2026.12.15부터" aria-label="${label} ${count}">${EYE_ICON}${downloadId ? '노출 ' : ''}${count}</span>`);
+        items.push(`<span class="card-stat" title="시작 화면 조회 · 2026.12.15부터" aria-label="조회 ${count}">${EYE_ICON}${count}</span>`);
       }
       if (externalViews && Object.prototype.hasOwnProperty.call(externalViews, projectId)) {
         const value = formatNumber(externalViews[projectId]);
@@ -130,28 +113,15 @@
         items.push(`<span class="card-stat" title="다운로드 수 ${value}" aria-label="다운로드 수 ${value}">${DOWNLOAD_ICON}<span aria-hidden="true">${value}</span></span>`);
       }
 
-      if (tracked || gameId) {
-        const n = live ? formatNumber(live.recent[gameId || projectId]) : '—';
-        items.push(`<span class="card-stat" title="최근 5분 ${downloadId ? '카드 노출' : '조회'}">최근 5분 ${n}</span>`);
-      } else if (!items.length) {
-        items.push('<span class="card-stat">조회 —</span>');
+      if (!items.length) items.push(downloadId ? '다운로드 —' : '조회 —');
+      if (details && !downloadId) {
+        const key = gameId || projectId;
+        items.push(tracked || gameId
+          ? `<span class="card-stat">오늘 ${formatNumber(details.today[key])} · 최근 5분 ${formatNumber(details.recent[key])}</span>`
+          : '<span class="card-stat">누적 집계만 지원</span>');
       }
       container.innerHTML = items.join('');
       container.hidden = items.length === 0;
-    });
-  }
-
-  function setupStatsToggle() {
-    const button = document.getElementById('stats-toggle');
-    const label = button?.querySelector('.stats-toggle-label');
-    if (!button || !label) return;
-
-    button.addEventListener('click', () => {
-      const isVisible = document.body.classList.toggle('card-stats-visible');
-      if (isVisible) refreshLive();
-      button.setAttribute('aria-pressed', String(isVisible));
-      button.setAttribute('aria-label', isVisible ? '카드 통계 숨기기' : '카드 통계 보기');
-      label.textContent = isVisible ? '통계 숨기기' : '통계 보기';
     });
   }
 
@@ -192,37 +162,82 @@
     }
   }
 
-  let pending = false;
-  async function refreshLive() {
-    if (pending || document.hidden || !document.body.classList.contains('card-stats-visible')) return;
-    pending = true;
-    try {
-      const response = await fetch(liveUrl,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
-      if (!response.ok) throw new Error();
-      live = await response.json();
-    } catch { live = null; }
-    pending = false;
-    renderPublicStats();
-    document.getElementById('live-summary').textContent = live
-      ? '최근 5분 홈 조회 ' + formatNumber(live.recent.home) + '회 · ' + new Date().toLocaleTimeString('ko-KR') + ' 갱신'
-      : '최근 조회 집계 연결 실패';
-  }
   function init() {
-    const button = document.getElementById('stats-toggle');
-    if (!button) return;
-    record('home');
-    setupStatsToggle();
+    const dialog = document.getElementById('stats-login');
+    if (!dialog) return;
+    const form = dialog.querySelector('form');
+    const input = form.querySelector('input');
+    const error = form.querySelector('output');
+    const lock = document.getElementById('stats-lock');
     const summary = document.createElement('p');
-    summary.id = 'live-summary';
-    summary.hidden = true;
     summary.className = 'site-stats';
+    summary.hidden = true;
     document.getElementById('site-stats').before(summary);
-    button.addEventListener('click', () => { summary.hidden = !document.body.classList.contains('card-stats-visible'); });
-    observeCards();
+    let clicks = 0, last = 0, password = '', expiry, generation = 0;
+    function closeStats() {
+      generation++;
+      clearTimeout(expiry);
+      password = '';
+      details = null;
+      lock.style.display = 'none';
+      summary.hidden = true;
+      summary.textContent = '';
+      renderPublicStats();
+    }
+    async function refresh(secret = '') {
+      const version = generation;
+      try {
+        const response = await fetch(liveUrl + (secret ? 'details' : ''), {
+          method: secret ? 'POST' : 'GET', body: secret || undefined,
+          credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store', signal:AbortSignal.timeout(10000)
+        });
+        if (version !== generation) return;
+        if (!response.ok) throw new Error(response.status === 401 ? '비밀번호가 맞지 않습니다.' : '통계 연결 실패');
+        const result = await response.json();
+        if (version !== generation) return;
+        live = {totals:result.totals};
+        if (secret) {
+          if (!password) expiry = setTimeout(closeStats, 30 * 60000);
+          password = secret;
+          details = result;
+          dialog.close();
+          lock.style.display = 'flex';
+          summary.hidden = false;
+          summary.textContent = '홈 조회 · 오늘 ' + formatNumber(result.today.home) + ' · 최근 5분 ' + formatNumber(result.recent.home) + ' · ' + new Date().toLocaleTimeString('ko-KR');
+        }
+        renderPublicStats();
+      } catch (e) {
+        if (version !== generation) return;
+        if (dialog.open) error.textContent = e.message;
+        else if (secret) closeStats();
+      }
+    }
+    document.getElementById('stats-trigger').onclick = () => {
+      const now = Date.now();
+      clicks = now - last < 800 ? clicks + 1 : 1;
+      last = now;
+      if (clicks !== 5 || password) return;
+      clicks = 0;
+      error.textContent = '';
+      dialog.showModal();
+      input.focus();
+    };
+    form.onsubmit = event => {
+      event.preventDefault();
+      generation++;
+      refresh(input.value);
+      input.value = '';
+    };
+    dialog.oncancel = closeStats;
+    form.querySelector('[type=button]').onclick = () => { closeStats(); dialog.close(); };
+    dialog.onclose = () => form.reset();
+    lock.onclick = closeStats;
+    window.addEventListener('pagehide',closeStats);
+    window.addEventListener('ssamnori:projects-rendered',renderPublicStats);
+    setInterval(() => { if (password && !document.hidden) refresh(password); },15000);
+    record('home');
     renderPublicStats();
-    window.addEventListener('ssamnori:projects-rendered', () => { observeCards(); renderPublicStats(); });
-    document.addEventListener('visibilitychange', refreshLive);
-    setInterval(refreshLive,15000);
+    refresh();
     loadPublicStats();
   }
   if (document.readyState === 'loading') {
