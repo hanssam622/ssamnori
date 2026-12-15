@@ -1,0 +1,46 @@
+import { DurableObject } from 'cloudflare:workers';
+
+const site = 'https://hanssam622.github.io';
+const apps = new Map([
+  ['classroom-mafia', 'mafia-web'],
+  ['random-zombie-survival', 'zombie-survival'],
+  ['random-zombie-survival-3d', 'zombie-survival-3d'],
+].map(([host,id]) => ['https://' + host + '.thinkchain-hansang.workers.dev', id]));
+const allowed = new Set('home squareman decimalman shapeman graphman-line polygonman fractionman shapeman-move geurim-chatgi graphman gugudan semman calcman angleman seat mindmap tlog ieon batchnuki mininori duckqr dun-podo-escape class-mafia'.split(' '));
+
+export class Counts extends DurableObject {
+  async report(ids) {
+    const minute = Math.floor(Date.now()/60000);
+    const recent = {};
+    const totals = {};
+    for (const id of ids) {
+      const row = await this.ctx.storage.get(id) || {total:0, buckets:{}};
+      row.total++;
+      row.buckets[minute] = (row.buckets[minute] || 0) + 1;
+      for (const key in row.buckets) if (+key <= minute-5) delete row.buckets[key];
+      await this.ctx.storage.put(id,row);
+    }
+    if (ids.length) return null;
+    for (const [id,row] of await this.ctx.storage.list()) {
+      totals[id] = row.total;
+      recent[id] = Object.entries(row.buckets).reduce((n,[m,v]) => n + (+m > minute-5 ? v : 0),0);
+    }
+    return {totals,recent};
+  }
+}
+
+export default {
+  async fetch(req,env) {
+    const origin = req.headers.get('Origin');
+    const headers = {'Access-Control-Allow-Origin':site,'Cache-Control':'no-store'};
+    const stub = env.COUNTS.get(env.COUNTS.idFromName('public'));
+    if (req.method === 'GET') return Response.json(await stub.report([]),{headers});
+    if (req.method !== 'POST') return new Response(null,{status:405});
+    const ids = origin === site
+      ? [...new Set(new URL(req.url).pathname.slice(1).split(','))].filter(id=>allowed.has(id))
+      : [apps.get(origin)].filter(Boolean);
+    if (!ids.length) return new Response(null,{status:403});
+    await stub.report(ids);
+    return new Response(null,{status:204,headers});
+  }
+};
