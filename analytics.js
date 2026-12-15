@@ -117,7 +117,7 @@
       if (details && !downloadId) {
         const key = gameId || projectId;
         items.push(tracked || gameId || (stats.externalViews && Object.prototype.hasOwnProperty.call(stats.externalViews, projectId))
-          ? `<span class="card-stat">오늘 ${formatNumber(details.today[key])} · 최근 5분 ${formatNumber(details.recent[key])}</span>`
+          ? `<span class="card-stat">오늘 ${formatNumber(details.today[key])} · 최근 5분 ${formatNumber(details.recent[key])}</span><button type="button" class="stats-hourly" data-stats-hourly="${key}">시간대별</button>`
           : '<span class="card-stat">누적 집계만 지원</span>');
       }
       container.innerHTML = items.join('');
@@ -173,12 +173,39 @@
     summary.className = 'site-stats';
     summary.hidden = true;
     document.getElementById('site-stats').before(summary);
+    const chart = document.createElement('dialog');
+    chart.id = 'stats-hourly-dialog';
+    chart.setAttribute('aria-label', '시간대별 조회수');
+    chart.innerHTML = '<form method="dialog"><strong></strong><input type="date" aria-label="조회 날짜"><p>한국 시간 기준 · 최근 90일 · 집계 시작 이후 데이터</p><div class="stats-hourly-grid"></div><button>닫기</button></form>';
+    document.body.append(chart);
+    const dayInput = chart.querySelector('input');
+    const grid = chart.querySelector('.stats-hourly-grid');
+    let selectedKey = '';
+    const todayKst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0,10);
+    function showHours() {
+      const date = dayInput.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      const start = Date.parse(date + 'T00:00:00+09:00') / 3600000;
+      grid.innerHTML = Array.from({length:24}, (_,h) => `<span>${String(h).padStart(2,'0')}시 <b>${formatNumber(details?.hourly?.[selectedKey]?.[start+h])}</b></span>`).join('');
+    }
+    dayInput.onchange = showHours;
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-stats-hourly]');
+      if (!button || !details) return;
+      selectedKey = button.dataset.statsHourly;
+      chart.querySelector('strong').textContent = button.closest('article').querySelector('.card-title').textContent + ' · 시간대별 조회';
+      dayInput.value = todayKst();
+      dayInput.max = todayKst();
+      showHours();
+      chart.showModal();
+    });
     let clicks = 0, last = 0, password = '', expiry, generation = 0;
     function closeStats() {
       generation++;
       clearTimeout(expiry);
       password = '';
       details = null;
+      if (chart.open) chart.close();
       lock.style.display = 'none';
       summary.hidden = true;
       summary.textContent = '';

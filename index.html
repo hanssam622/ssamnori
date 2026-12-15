@@ -529,6 +529,14 @@
     #stats-login div { text-align:right }
     #stats-login button { padding:8px 16px;border:0;border-radius:5px;cursor:pointer;background:#eee;color:#222 }
     #stats-login button[type=submit] { background:#1556b8;color:white }
+    #stats-hourly-dialog { border:0;border-radius:8px;padding:24px;color:#172132;background:white;width:min(520px,90vw);max-height:85vh }
+    #stats-hourly-dialog::backdrop { background:#0008 }
+    #stats-hourly-dialog form { display:grid;gap:12px }
+    #stats-hourly-dialog input { padding:8px;font-size:16px }
+    #stats-hourly-dialog p { margin:0;font-size:13px }
+    .stats-hourly-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:6px }
+    .stats-hourly-grid span { padding:6px;background:#f1f4f6;font-size:14px }
+    .stats-hourly { border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;font:inherit }
   </style>
   <button id="stats-lock" class="stats-toggle" style="display:none" type="button">상세 통계 잠그기</button>
 
@@ -555,7 +563,7 @@
 
   <!-- JS Controller -->
   <script src="stats-config.js?v=20260914b"></script>
-  <script src="analytics.js?v=20261215external"></script>
+  <script src="analytics.js?v=20261215hourly"></script>
   <script src="app.js?v=20261104"></script>
 </body>
 </html>
