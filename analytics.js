@@ -116,7 +116,7 @@
       if (!items.length) items.push(downloadId ? '다운로드 —' : '조회 —');
       if (details && !downloadId) {
         const key = gameId || projectId;
-        items.push(tracked || gameId
+        items.push(tracked || gameId || (stats.externalViews && Object.prototype.hasOwnProperty.call(stats.externalViews, projectId))
           ? `<span class="card-stat">오늘 ${formatNumber(details.today[key])} · 최근 5분 ${formatNumber(details.recent[key])}</span>`
           : '<span class="card-stat">누적 집계만 지원</span>');
       }
