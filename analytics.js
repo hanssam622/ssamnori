@@ -78,7 +78,7 @@
   }
 
   const liveUrl = 'https://ssamnori-live.thinkchain-hansang.workers.dev/';
-  const newApps = ['mafia-web','zombie-survival','zombie-survival-3d'];
+  const newApps = ['mafia-web','zombie-survival','zombie-survival-3d','our-school-is-messy'];
   let live;
   function record(id) {
     if (location.hostname !== 'hanssam622.github.io') return;

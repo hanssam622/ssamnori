@@ -8,6 +8,7 @@ const apps = new Map([
   ['mininori', 'mininori-web'],
   ['class-helper', 'class-helper'],
   ['geurim-ieogi', 'geurim-ieogi'],
+  ['our-school-is-messy', 'our-school-is-messy'],
 ].map(([host,id]) => ['https://' + host + '.thinkchain-hansang.workers.dev', id]));
 apps.set('https://suhakdaejeon.onpod.ai', 'suhakdaejeon');
 const allowed = new Set('home squareman decimalman shapeman graphman-line polygonman fractionman shapeman-move geurim-chatgi graphman gugudan semman calcman angleman'.split(' '));
