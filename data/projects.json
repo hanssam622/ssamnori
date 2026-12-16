@@ -580,7 +580,7 @@
     "title": "우리 학교 더러웡",
     "category": "web-game",
     "badge": "웹게임",
-    "thumbnail": "assets/thumbnails/our-school-is-messy.png",
+    "thumbnail": "assets/thumbnails/our-school-is-messy.png?v=20261217",
     "description": "학교 관리자가 되어 교실, 복도, 급식실에서 벌어지는 소동을 해결하는 3D 게임입니다. 직접 관리하며 함께 지키는 규칙의 의미를 생각해 보세요.",
     "actions": [
       { "type": "play", "label": "바로 플레이", "url": "https://our-school-is-messy.thinkchain-hansang.workers.dev/", "downloadKey": "" },
