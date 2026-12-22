@@ -1,12 +1,12 @@
 [
   {
     "id": "fractionman",
-    "updatedAt": "2026-09-08",
+    "updatedAt": "2026-12-22",
     "title": "분수맨",
     "category": "web-game",
     "badge": "웹게임",
     "thumbnail": "assets/thumbnails/fractionman.jpg",
-    "description": "분모·분자와 분수의 종류부터 가르기·모으기, 분수와 대분수의 덧셈·뺄셈까지 익히는 전자칠판용 게임입니다.",
+    "description": "분모·분자와 분수의 종류부터 가르기·모으기, 분수와 대분수의 덧셈·뺄셈까지 익히고 19종의 A4 학습지를 만들어 인쇄하는 전자칠판용 게임입니다.",
     "actions": [
       {
         "type": "play",
