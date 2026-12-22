@@ -22,19 +22,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}   /* hidden always wins over a display rule (touch sizes, flex rows) */
 :root{color-scheme:dark;--bg:#2b1a13;--deep:#1d110c;--panel:#3a2419;--ink:#fff1dc;--soft:#d9bfa3;--acc:#e0573f;--line:#5a3a2a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+body{word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1500px;margin:0 auto;padding:0 max(2.2vw,16px)}
+/* the canvas fills a clipped box, so its focus ring is drawn on the box */
+canvas:focus-visible{outline:none}.view:has(canvas:focus-visible){outline:3px solid var(--acc);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1500px;margin:0 auto;padding-inline:max(2.2vw,16px)}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 22px;padding-top:clamp(14px,2vw,24px)}
 h1{font:400 clamp(32px,4vw,46px)/1.05 "Jua",sans-serif;margin:0}
 header p{margin:0;color:var(--soft);flex:1 1 280px}
 .modes{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px}
 .modes a{padding:4px 12px;border-radius:14px;color:var(--soft);text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.25)}
+@media(max-width:600px){.modes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:6px 16px;gap:5px}.modes::-webkit-scrollbar{display:none}.modes a{flex:none;font-size:14px;padding:4px 11px}.modes .opt{display:none}}
 .modes a[aria-current=page]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:transparent;text-decoration:none;white-space:nowrap}
 .btn:hover{background:rgba(255,241,220,.1)}
@@ -56,33 +61,37 @@ canvas{display:block;width:100%;height:100%;cursor:none;touch-action:none}
 .seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--deep)}
 .sw{width:22px;height:22px;border-radius:50%;display:inline-block;vertical-align:-5px;margin-right:6px;border:2px solid rgba(255,255,255,.3)}
 label.rng{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:15px}
+label.rng.off,.checks label:has(input:disabled){opacity:.45}
+.panel button:disabled,#strip .card:disabled{opacity:.4;cursor:default}
 label.rng output{color:var(--soft);font-variant-numeric:tabular-nums}
 input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
 .checks{display:flex;flex-wrap:wrap;gap:6px 16px}
 .checks label{display:flex;align-items:center;gap:8px;min-height:36px;font-size:15px}
 .checks input{width:20px;height:20px;accent-color:var(--acc)}
-.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 2px 10px}
-.strip .set{flex:0 0 auto;align-self:center;writing-mode:vertical-rl;font:400 15px/1 "Jua",sans-serif;color:var(--soft,#e9d6b8);padding:0 2px;letter-spacing:.05em}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 6px 10px;scroll-padding-inline:6px}
+.strip .set{flex:0 0 auto;align-self:center;scroll-snap-align:start;writing-mode:vertical-rl;font:400 15px/1 "Jua",sans-serif;color:var(--soft,#e9d6b8);padding:0 2px;letter-spacing:.05em}
 .card{flex:0 0 clamp(130px,12vw,170px);scroll-snap-align:start;border:0;padding:0;background:none;text-align:left}
 .card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;border:3px solid transparent}
 .card[aria-current=true] img{border-color:var(--acc)}
 .card span{display:block;font-size:14px;margin-top:4px;line-height:1.3}
 footer{color:var(--soft);font-size:13px;padding:10px 0 24px;max-width:900px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* touch sizes last, so they win over the base rules above */
+@media(pointer:coarse){.modes a{min-height:44px;display:inline-flex;align-items:center}.seg button{min-height:44px}.checks label{min-height:44px}input[type=range]{height:44px}}
 </style>
 </head>
 <body>
 <header class="wrap">
-  <nav class="modes" aria-label="놀이 고르기"><a href="index.html">틀린그림 찾기</a><a href="hidden.html">숨은그림 찾기</a><a href="light.html" aria-current="page">조명 실험</a><a href="print.html">인쇄하기</a></nav>
+  <nav class="modes" aria-label="놀이 고르기"><a href="index.html" id="back">틀린그림<span class="opt">&nbsp;찾기</span></a><a href="hidden.html">숨은그림<span class="opt">&nbsp;찾기</span></a><a href="light.html" aria-current="page">조명 실험</a><a href="print.html">인쇄<span class="opt">하기</span></a></nav>
   <h1>조명 실험</h1>
-  <p>그림을 클릭하면 조명이 켜지고, 마우스를 움직이면 빛이 따라가며 그림자를 드리워요. 휠로 빛 높이를 바꿔요.</p>
-  <a class="btn" id="back" href="index.html">틀린그림 찾기로</a>
+  <p id="lead">그림을 클릭하면 조명이 켜지고, 마우스를 움직이면 빛이 따라가며 그림자를 드리워요. 휠로 빛 높이를 바꿔요.</p>
 </header>
 
 <main class="wrap">
   <div class="stage">
+    <p class="sr" id="say" aria-live="polite"></p>
     <div class="view" id="view">
-      <canvas id="cv" aria-label="조명을 비출 그림"></canvas>
+      <canvas id="cv" tabindex="0" aria-label="조명을 비출 그림. Enter나 Space로 조명을 켜고 끄고, 방향키로 빛을 옮겨요(Shift와 함께 누르면 크게)."></canvas>
       <div class="tip" id="tip">클릭해서 조명 켜기</div>
       <div class="err" id="err">이 브라우저에서는 WebGL2를 쓸 수 없어요.</div>
     </div>
@@ -96,16 +105,16 @@ footer{color:var(--soft);font-size:13px;padding:10px 0 24px;max-width:900px}
       <label class="rng">주변 밝기<output id="o_amb"></output><input type="range" id="amb" min="0" max="1" step="0.01"></label>
       <label class="rng">입체감 (깊이)<output id="o_dk"></output><input type="range" id="dk" min="0" max="0.16" step="0.002"></label>
       <label class="rng">그림자 부드러움<output id="o_soft"></output><input type="range" id="soft" min="0.02" max="0.6" step="0.01"></label>
-      <label class="rng">발광체 빛<output id="o_glow"></output><input type="range" id="glow" min="0" max="2" step="0.05"></label>
+      <label class="rng" id="glowRow">발광체 빛<output id="o_glow"></output><input type="range" id="glow" min="0" max="2" step="0.05"></label>
       <div class="checks"><label><input type="checkbox" id="toon">계단식 명암</label><label><input type="checkbox" id="flick">촛불 흔들림</label></div>
       <div class="group"><h2>보기</h2><div class="seg" id="views"></div></div>
     </div>
   </div>
   <div class="strip" id="strip"></div>
 </main>
-<footer class="wrap">깊이 지도와 발광 지도는 각 그림을 나노바나나3에 넣어 만들었어요. 깊이로 표면 방향(법선)을 계산하고, 각 점에서 빛 쪽으로 높이를 따라가며 가려지는지 검사해 그림자를 그려요.</footer>
+<footer class="wrap">깊이 지도와 발광 지도는 각 그림을 AI 그림 도구(나노바나나)에 넣어 만들었어요. 깊이로 표면 방향(법선)을 계산하고, 각 점에서 빛 쪽으로 높이를 따라가며 가려지는지 검사해 그림자를 그려요.</footer>
 
-<script src="data.js?v=20261215"></script>
+<script src="data.js?v=20261222"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -124,7 +133,9 @@ const PRESETS = [
   { id: 'day', name: '한낮 그림자', p: { hz: 0.22, int: 0.55, rad: 1.6, amb: 0.72, dk: 0.09, soft: 0.12, glow: 0, color: 'white', flick: false } },
 ];
 const VIEWS = ['결과', '깊이', '법선', '빛·그림자', '발광'];
-const P = { hz: 0.16, int: 1.7, rad: 0.55, amb: 0.1, dk: 0.07, soft: 0.18, glow: 1.0, color: 'candle', flick: true, toon: false, view: 0, preset: 'night' };
+// reduced motion: no candle flicker unless it is ticked by hand
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P = { hz: 0.16, int: 1.7, rad: 0.55, amb: 0.1, dk: 0.07, soft: 0.18, glow: 1.0, color: 'candle', flick: !calm, toon: false, view: 0, preset: 'night' };
 const RANGES = { hz: v => v.toFixed(2), int: v => v.toFixed(2), rad: v => v.toFixed(2), amb: v => Math.round(v * 100) + '%', dk: v => v.toFixed(3), soft: v => v.toFixed(2), glow: v => v.toFixed(2) };
 
 let on = false, onAmt = 0, cur = 0, ready = false, hasGlow = 0;
@@ -132,7 +143,24 @@ let L = { x: 0.5, y: 0.45 }, T = { x: 0.5, y: 0.45 }, inside = false;
 
 const cv = $('cv');
 const gl = cv.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
-if (!gl) { $('err').style.display = 'grid'; }
+// touch or mouse wording; follows a 2-in-1 switching between the two
+const coarseQ = matchMedia('(pointer: coarse)');
+let touch = coarseQ.matches, dead = false;
+const leadMouse = $('lead').textContent;
+const leadUi = () => { $('lead').textContent = touch ? '그림을 톡 누르면 조명이 켜지고, 손가락으로 끌면 빛이 따라가며 그림자를 드리워요. 빛 높이는 ‘빛 높이’ 막대로 바꿔요.' : leadMouse; };
+leadUi();
+coarseQ.addEventListener?.('change', () => { touch = coarseQ.matches; leadUi(); if (!dead) setPower(on); });
+// without WebGL2 the page shows a plain message and turns the controls off
+function broken(msg) {
+  $('err').textContent = msg; $('err').style.display = 'grid';
+  dead = true;
+  cv.removeAttribute('tabindex');   // nothing to do on the picture, so no tab stop
+  document.querySelectorAll('label.rng').forEach(l => l.classList.add('off'));
+  $('tip').hidden = true; $('lead').hidden = true;
+  document.querySelectorAll('#strip .set').forEach(l => { l.style.opacity = '.4'; });
+  document.querySelectorAll('.panel button, .panel input, #strip .card').forEach(el => { el.disabled = true; });
+  document.querySelector('.panel').setAttribute('aria-disabled', 'true');
+}
 
 const VS = `#version 300 es
 in vec2 p; out vec2 vUv;
@@ -218,14 +246,35 @@ const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onlo
 
 let depSize = [1024, 768], token = 0;
 async function scene(i) {
+  if (dead) return;
   cur = (i + S.length) % S.length;
   const s = S[cur], my = ++token;
   ready = false;
   document.querySelectorAll('.card').forEach((c, k) => c.setAttribute('aria-current', k === cur));
+  // keep the current card in view when the scene changes by keyboard or address
+  const strp = $('strip'), card = strp.querySelector(`.card[data-i="${cur}"]`);
+  if (card) {
+    const a = card.getBoundingClientRect(), b = strp.getBoundingClientRect();
+    // the first card of a set brings its set name along
+    const lead = card.previousElementSibling?.classList.contains('set') ? card.previousElementSibling : card;
+    if (a.left < b.left || a.right > b.right) strp.scrollTo({ left: strp.scrollLeft + lead.getBoundingClientRect().left - b.left - 6, behavior: calm ? 'auto' : 'smooth' });
+  }
   $('back').href = `index.html#s${s.id.slice(0, 2)}`;
   if (location.hash !== '#s' + s.id.slice(0, 2)) history.replaceState(null, '', '#s' + s.id.slice(0, 2));
-  const [c, d, g] = await Promise.all([loadImg(`img/${s.id}-a.webp`), loadImg(`img/${s.id}-depth.webp`), s.glow ? loadImg(`img/${s.id}-glow.webp`) : null]);
+  let c, d, g;
+  try {
+    [c, d, g] = await Promise.all([loadImg(`img/${s.id}-a.webp`), loadImg(`img/${s.id}-depth.webp`), s.glow ? loadImg(`img/${s.id}-glow.webp`) : null]);
+  } catch (e) {
+    if (my === token) { $('err').textContent = '그림을 불러오지 못했어요. 새로고침해 주세요.'; $('err').style.display = 'grid'; }
+    return;
+  }
   if (my !== token) return;
+  $('err').style.display = 'none';
+  // scenes without a light-emission map can't use the glow controls
+  $('glow').disabled = !g; $('glowRow').classList.toggle('off', !g);
+  $('glowRow').title = g ? '' : '이 그림에는 스스로 빛나는 곳(램프·불빛) 지도가 없어요';
+  document.querySelectorAll('#views button').forEach(b => { if (/발광/.test(b.textContent)) b.disabled = !g; });
+  if (!g && P.view && /발광/.test(VIEWS[P.view] || '')) { P.view = 0; sync(); }
   upload(tex.col, c, 0); upload(tex.dep, d, 1);
   if (g) upload(tex.glow, g, 2); else { gl.activeTexture(gl.TEXTURE2); blank(tex.glow); }
   hasGlow = g ? 1 : 0; depSize = [d.width, d.height]; ready = true;
@@ -264,9 +313,10 @@ function frame(now) {
 }
 
 function setPower(v) {
+  if (dead) return;
   on = v;
   $('power').setAttribute('aria-pressed', on);
-  $('tip').textContent = on ? '움직여서 비추기 · 휠로 빛 높이 · 클릭해서 끄기' : '클릭해서 조명 켜기';
+  $('tip').textContent = touch ? (on ? '끌어서 비추기 · 톡 눌러 끄기' : '톡 눌러서 조명 켜기') : on ? '움직여서 비추기 · 휠로 빛 높이 · 클릭해서 끄기' : '클릭해서 조명 켜기';
   cv.style.cursor = on ? 'none' : 'pointer';
 }
 function sync() {
@@ -283,7 +333,7 @@ $('views').innerHTML = VIEWS.map((v, i) => `<button data-v="${i}">${v}</button>`
 const SETS = Object.fromEntries((window.SETS || []).map(g => [g.id, g.title]));
 $('strip').innerHTML = S.map((s, i) => (i === 0 || S[i - 1].set !== s.set) && SETS[s.set] ? `<span class="set">${esc(SETS[s.set])}</span>` : '').map((h, i) => h + `<button class="card" data-i="${i}"><img src="img/${esc(S[i].id)}-t.webp" alt=""><span>${esc(S[i].title)}</span></button>`).join('');
 
-$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Object.assign(P, PRESETS.find(p => p.id === b.dataset.id).p, { preset: b.dataset.id }); sync(); setPower(true); });
+$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Object.assign(P, PRESETS.find(p => p.id === b.dataset.id).p, { preset: b.dataset.id }); if (calm) P.flick = false; sync(); setPower(true); });
 $('colors').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; P.color = b.dataset.id; P.preset = ''; sync(); });
 $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; P.view = +b.dataset.v; sync(); });
 Object.keys(RANGES).forEach(k => $(k).addEventListener('input', () => { P[k] = +$(k).value; P.preset = ''; sync(); }));
@@ -303,9 +353,21 @@ cv.addEventListener('pointerup', e => {
   downAt = null;
 });
 cv.addEventListener('pointerleave', () => { inside = false; });
-cv.addEventListener('wheel', e => { e.preventDefault(); P.hz = Math.min(0.6, Math.max(0.03, P.hz * Math.exp(e.deltaY * 0.0015))); P.preset = ''; sync(); }, { passive: false });
+// keyboard: the canvas takes focus; Enter/Space switch the light, arrows move it
+cv.addEventListener('keydown', e => {
+  if (dead || e.ctrlKey || e.metaKey || e.altKey) return;   // leave browser shortcuts (Alt+← back) alone
+  // clear, then set: the same sentence twice in a row is still read
+  const tell = () => { const s = $('say'), msg = on ? '조명이 켜졌어요. 방향키로 빛을 옮겨요.' : '조명이 꺼졌어요.'; s.textContent = ''; clearTimeout(s._t); s._t = setTimeout(() => { s.textContent = msg; }, 30); };
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPower(!on); tell(); return; }
+  const d = e.shiftKey ? 0.12 : 0.04, mv = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
+  if (!mv) return;
+  e.preventDefault();
+  if (!on) { setPower(true); tell(); }
+  T = { x: Math.min(1, Math.max(0, T.x + mv[0])), y: Math.min(1, Math.max(0, T.y + mv[1])) };
+});
+cv.addEventListener('wheel', e => { if (!on) return; e.preventDefault(); P.hz = Math.min(0.6, Math.max(0.03, P.hz * Math.exp(e.deltaY * 0.0015))); P.preset = ''; sync(); }, { passive: false });
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input')) return;
+  if (dead || e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === ' ' && e.target === document.body) { e.preventDefault(); setPower(!on); }
   else if (e.key === 'ArrowRight') scene(cur + 1);
   else if (e.key === 'ArrowLeft') scene(cur - 1);
@@ -313,9 +375,12 @@ document.addEventListener('keydown', e => {
 window.addEventListener('hashchange', () => { const i = fromHash(); if (i !== cur) scene(i); });
 const fromHash = () => { const m = /^#s(\d\d)$/.exec(location.hash); return m ? Math.max(0, S.findIndex(s => s.id.startsWith(m[1]))) : 0; };
 
+sync();
+// after every control exists, so all of them get switched off
+if (!gl) broken('이 브라우저에서는 조명 실험(WebGL2)을 쓸 수 없어요. 최신 크롬이나 사파리, 엣지에서 열어 보세요.');
 if (gl) {
-  try { setup(); } catch (err) { $('err').textContent = '셰이더 오류: ' + err.message; $('err').style.display = 'grid'; }
-  sync(); setPower(false);
+  try { setup(); } catch (err) { broken('조명 효과를 준비하지 못했어요. 다른 브라우저에서 열어 보세요.'); }
+  setPower(false);
   if (S.length) scene(fromHash()); else { $('err').textContent = '깊이 지도가 있는 장면이 아직 없어요.'; $('err').style.display = 'grid'; }
   requestAnimationFrame(frame);
 }

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>틀린그림 찾기</title>
-<meta name="description" content="나란히 놓인 두 그림에서 달라진 곳 7군데를 찾는 틀린그림 찾기입니다. ‘아늑한 집과 마을’ 10장, ‘우리 초등학교’ 10장, ‘신나는 나들이’ 10장, 모두 30장이 들어 있고 힌트와 정답 보기, 기록이 남습니다.">
+<meta name="description" content="나란히 놓인 두 그림에서 달라진 곳 7군데를 찾는 틀린그림 찾기입니다. ‘아늑한 집과 마을’ 10장, ‘우리 초등학교’ 10장, ‘신나는 나들이’ 10장, ‘세계 여행’ 10장, 모두 40장이 들어 있고 힌트와 정답 보기, 기록이 남습니다.">
 <meta name="theme-color" content="#3d6b58">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233d6b58'/%3E%3Crect x='9' y='17' width='21' height='30' rx='4' fill='%23f6e7cb'/%3E%3Crect x='34' y='17' width='21' height='30' rx='4' fill='%23f6e7cb'/%3E%3Ccircle cx='44.5' cy='32' r='7' fill='none' stroke='%23f6c344' stroke-width='4'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="틀린그림 찾기">
-<meta property="og:description" content="나란히 놓인 두 그림에서 달라진 곳 7군데를 찾는 틀린그림 찾기입니다. ‘아늑한 집과 마을’ 10장, ‘우리 초등학교’ 10장, ‘신나는 나들이’ 10장, 모두 30장이 들어 있고 힌트와 정답 보기, 기록이 남습니다.">
+<meta property="og:description" content="나란히 놓인 두 그림에서 달라진 곳 7군데를 찾는 틀린그림 찾기입니다. ‘아늑한 집과 마을’ 10장, ‘우리 초등학교’ 10장, ‘신나는 나들이’ 10장, ‘세계 여행’ 10장, 모두 40장이 들어 있고 힌트와 정답 보기, 기록이 남습니다.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://hanssam622.github.io/ssamnori/games/geurim-chatgi/index.html">
 <meta property="og:url" content="https://hanssam622.github.io/ssamnori/games/geurim-chatgi/index.html">
@@ -22,24 +22,29 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}   /* hidden always wins over a display rule (touch sizes, flex rows) */
 :root{color-scheme:dark;--bg:#a83f36;--deep:#7d2b25;--wood:#4f2e20;--ink:#fff4e2;--soft:#f3d9c0;--paper:#f6e7cb;--mark:#f6c344;--line:#3a1f15;--accent:#a83f36;--slot:#5f3a29}
 :root[data-set=school]{--bg:#3d6b58;--deep:#2b5042;--wood:#25372f;--soft:#d6e6d8;--line:#1b2a23;--accent:#3d6b58;--slot:#33493f}
 :root[data-set=travel]{--bg:#3b4b75;--deep:#293556;--wood:#1d253d;--soft:#d4dff5;--line:#141a2b;--accent:#3b4b75;--slot:#2c3a5e}
+:root[data-set=world]{--bg:#6e3b63;--deep:#542b4b;--wood:#371c31;--soft:#f0d9ea;--line:#2a1425;--accent:#6e3b63;--slot:#5e3255}
 :root[data-theme=dark]{--bg:#6a2420;--deep:#4e1a17;--wood:#2e1a12}
 :root[data-theme=dark][data-set=school]{--bg:#2b4b3f;--deep:#1f392f;--wood:#18241f}
 :root[data-theme=dark][data-set=travel]{--bg:#273352;--deep:#1c253d;--wood:#141a2b}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#6a2420;--deep:#4e1a17;--wood:#2e1a12}:root[data-set=school]:not([data-theme=light]){--bg:#2b4b3f;--deep:#1f392f;--wood:#18241f}:root[data-set=travel]:not([data-theme=light]){--bg:#273352;--deep:#1c253d;--wood:#141a2b}}
+:root[data-theme=dark][data-set=world]{--bg:#4f2a47;--deep:#3c1f36;--wood:#2a1425}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#6a2420;--deep:#4e1a17;--wood:#2e1a12}:root[data-set=school]:not([data-theme=light]){--bg:#2b4b3f;--deep:#1f392f;--wood:#18241f}:root[data-set=travel]:not([data-theme=light]){--bg:#273352;--deep:#1c253d;--wood:#141a2b}:root[data-set=world]:not([data-theme=light]){--bg:#4f2a47;--deep:#3c1f36;--wood:#2a1425}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{transition:background-color .4s;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{word-break:keep-all;overflow-wrap:break-word;transition:background-color .4s;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-.wrap{max-width:1480px;margin:0 auto;padding:0 max(2.4vw,16px)}
+.wrap{max-width:1480px;margin:0 auto;padding-inline:max(2.4vw,16px)}
 header{padding-top:clamp(14px,1.8vw,22px)}
 .modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .modes a{padding:4px 12px;border-radius:14px;color:var(--soft);text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.25)}
 .modes a[aria-current=page]{background:var(--ink);color:var(--wood);border-color:var(--ink)}
 .modes a:hover{color:var(--ink)}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
 h1{font:400 clamp(32px,4.2vw,48px)/1.05 "Jua",sans-serif;margin:0;letter-spacing:-.01em}
 .scene{display:flex;flex-direction:column;gap:2px;flex:1 1 220px}
@@ -57,16 +62,30 @@ h1{font:400 clamp(32px,4.2vw,48px)/1.05 "Jua",sans-serif;margin:0;letter-spacing
 .btn:disabled{opacity:.4;cursor:default}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,22px);margin-top:clamp(12px,1.6vw,20px)}
-@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr);justify-items:center}.pane{width:100%;max-width:max(300px,calc((100svh - var(--top,190px) - 196px) / 2 * 4 / 3 + 20px))}}
 .pane{position:relative;margin:0;border-radius:14px;background:var(--paper);padding:clamp(6px,.8vw,10px);box-shadow:0 10px 0 var(--deep)}
-.pane .pic{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#e9d6b4;cursor:crosshair;touch-action:manipulation}
-.pane img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.pane .pic{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#e9d6b4;cursor:crosshair;touch-action:pan-y;outline:none}
+.pane .pic:focus-visible{box-shadow:0 0 0 4px var(--mark)}
+.pane .pic.zoomed{touch-action:none;cursor:grab}
+.pane .pic.zoomed:active{cursor:grabbing}
+.stage{position:absolute;inset:0;transform-origin:0 0}
+.cur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cursor circle,.cursor path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.cursor .o{stroke:var(--line);stroke-width:7}.cursor .i{stroke:#fff;stroke-width:3}
+.pane img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .pane svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.pane figcaption{position:absolute;left:18px;top:18px;padding:2px 10px;border-radius:12px;background:rgba(58,31,21,.72);color:var(--ink);font-size:13px;pointer-events:none}
+.pane figcaption{display:flex;align-items:center;gap:6px;padding:0 4px 6px;color:var(--line);font:400 15px/20px "Jua",sans-serif}
+.pane figcaption i{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.pane.loading .pic{pointer-events:none}.pane.loading img{opacity:.3;transition:opacity .2s}
+.badge circle{fill:var(--mark);stroke:var(--line);stroke-width:3;vector-effect:non-scaling-stroke}
+.badge text{fill:var(--line);font-family:"Jua",sans-serif;text-anchor:middle;dominant-baseline:central}
+.after{display:flex;gap:8px}.after[hidden]{display:none}
 .ring{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .ring.o{stroke:var(--line);stroke-width:7}
 .ring.i{stroke:var(--mark);stroke-width:4}
-.ring.rv{stroke:var(--ink);stroke-width:3.5;stroke-dasharray:7 6}
+.ring.rvo{stroke:var(--line);stroke-width:7}
+.ring.rv{stroke:#fff;stroke-width:3.5;stroke-dasharray:8 6}
+.badge.rv circle{fill:#fff;stroke-dasharray:4 3}
 .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .45s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 .miss{stroke:#fff;stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:fade .7s ease-in .25s forwards}
@@ -76,11 +95,25 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @keyframes pulse{0%,100%{opacity:0}35%,70%{opacity:1}}
 .shake{animation:shake .32s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:24px;background:rgba(58,31,21,.85);font-size:17px;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 24px);text-align:center;word-break:keep-all;padding:10px 18px;border-radius:24px;background:rgba(58,31,21,.85);font-size:17px;pointer-events:none;opacity:0;transition:opacity .2s}
 .toast.on{opacity:1}
-.found{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none;min-height:40px}
-.found li{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:20px;background:var(--deep);font-size:15px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:18px}
+.tip{color:var(--soft);font-size:15px;flex:1 1 260px;margin:0}
+.zoomer{display:flex;align-items:center;gap:6px}
+.zoomer span{color:var(--soft);font-size:14px;margin-right:2px}
+.zoomer output{min-width:3.2em;text-align:center;color:var(--soft);font:400 16px/1 "Jua",sans-serif;font-variant-numeric:tabular-nums}
+.zoomer button{min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:2px solid var(--soft);background:transparent;font:400 20px/1 "Jua",sans-serif}
+.zoomer button#zReset{font-family:inherit;font-size:15px}
+.zoomer button:disabled{opacity:.35;cursor:default}
+.btn.icon{width:44px;padding:0;display:inline-grid;place-items:center}
+.btn.icon svg{width:22px;height:22px}
+.btn.keepw{text-align:center}
+.btn.armed{background:var(--mark);border-color:var(--mark);color:var(--line)}
+.found{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none;min-height:40px}
+.found li{display:flex;font-size:15px}
 .found li.new{animation:pop .3s ease-out}
+.found li button{display:flex;align-items:center;gap:8px;border:0;background:var(--deep);padding:6px 14px 6px 8px;border-radius:20px;min-height:40px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.found li button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 .found li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mark);color:var(--line);font:400 15px/1 "Jua",sans-serif}
 .found li.rv b{background:transparent;border:2px dashed var(--ink);color:var(--ink)}
 .found .empty{background:none;color:var(--soft);padding-left:0;animation:none}
@@ -88,12 +121,13 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .shelf{margin-top:clamp(18px,2.4vw,30px);background:var(--wood);padding:16px 0 20px;transition:background-color .4s}
 .shelf .head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .sets{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.sets button:focus-visible,.card:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 .sets button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--soft);background:transparent;font:400 18px/1 "Jua",sans-serif;display:flex;align-items:center;gap:8px}
 .sets button small{font:14px/1 "Gowun Dodum",sans-serif;color:var(--soft)}
-.sets button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--wood)}
-.sets button[aria-selected=true] small{color:var(--wood);opacity:.75}
+.sets button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--wood)}
+.sets button[aria-pressed=true] small{color:var(--wood);opacity:.75}
 .shelf .nav{width:44px;height:44px;border-radius:50%;border:2px solid var(--soft);background:transparent;font-size:20px;line-height:1}
-.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:thin}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 6px 10px;scroll-padding-inline:6px;scrollbar-width:thin}
 .card{flex:0 0 clamp(150px,15vw,200px);scroll-snap-align:start;border:0;padding:0;background:none;text-align:left;border-radius:10px}
 .card .th{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;border:3px solid transparent;background:var(--slot)}
 .card .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -103,9 +137,12 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .card p{margin:6px 2px 0;font-size:15px;line-height:1.3}
 .card small{display:block;color:var(--soft);font-size:13px}
 .done{position:fixed;inset:0;display:grid;place-items:center;background:rgba(40,18,12,.6);padding:16px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
-.done.on{opacity:1;pointer-events:auto}
+.done{visibility:hidden;transition:opacity .25s,visibility 0s .25s;overflow-y:auto}
+.done.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .25s}
 .sheet{width:min(440px,100%);background:var(--paper);color:var(--line);border-radius:18px;padding:26px 24px 22px;text-align:center;box-shadow:0 12px 0 var(--deep)}
-.sheet h3{font:400 34px/1.1 "Jua",sans-serif;margin:0 0 6px;color:var(--accent)}
+.sheet h2{font:400 34px/1.1 "Jua",sans-serif;margin:0 0 6px;color:var(--accent)}
+.sheet :focus-visible{outline:3px solid var(--line);outline-offset:3px}
+.sheet .more{display:inline-block;margin-top:14px;color:var(--line);font-size:15px;text-underline-offset:3px}
 .sheet .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
 .sheet .stats div{background:#efd9b4;border-radius:12px;padding:10px 4px}
 .sheet .stats b{display:block;font:400 26px/1.1 "Jua",sans-serif}
@@ -115,53 +152,61 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .sheet .btn.solid{background:var(--accent);border-color:var(--accent);color:var(--ink)}
 footer{color:var(--soft);font-size:13px;padding:14px 0 26px}
 footer .linkbtn{background:none;border:0;padding:0;margin-left:10px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(pointer:coarse){.sheet .more,footer .linkbtn{min-height:44px;display:inline-flex;align-items:center}}
 footer .linkbtn:hover{color:var(--ink)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.miss{opacity:0}}
+footer .linkbtn.armed{background:var(--mark);color:var(--line);padding:2px 10px;border-radius:12px;text-decoration:none}
+@media(max-width:600px){.pane{max-width:max(300px,calc((100svh - var(--top,190px) - 160px) / 2 * 4 / 3 + 20px))}.modes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 6px;padding:6px 16px;gap:5px}.modes .opt{display:none}.modes a{font-size:14px;padding:4px 11px}.modes::-webkit-scrollbar{display:none}.modes a{flex:none}h1{font-size:25px}.top{gap:4px 12px;align-items:center}.scene{flex:1 1 140px}.scene b{font-size:18px}.scene span{font-size:13px}.hud{gap:6px;width:100%}.chip{min-height:40px;padding:0 10px}.chip time{font-size:18px}.dots{gap:3px}.dots i{width:10px;height:10px}.btn{min-height:40px;padding:0 12px;font-size:15px}.btn.icon{width:40px}.tip{font-size:14px}.zoomer span{display:none}.sets{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 5px}.sets.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}.sets::-webkit-scrollbar{display:none}.sets button{flex:none;font-size:16px;padding:0 12px}}
+@media(pointer:coarse){.modes a{min-height:44px;display:inline-flex;align-items:center}.btn,.chip{min-height:44px}.btn.icon{width:44px}.sets button{min-height:44px}.found li button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.hint{opacity:1}}
 </style>
 </head>
 <body>
 <header class="wrap">
-  <nav class="modes" aria-label="놀이 고르기"><a href="index.html" aria-current="page">틀린그림 찾기</a><a href="hidden.html">숨은그림 찾기</a><a href="light.html" id="lightNav">조명 실험</a><a href="print.html" id="printNav">인쇄하기</a></nav>
+  <nav class="modes" aria-label="놀이 고르기"><a href="index.html" aria-current="page">틀린그림<span class="opt">&nbsp;찾기</span></a><a href="hidden.html">숨은그림<span class="opt">&nbsp;찾기</span></a><a href="light.html" id="lightNav">조명 실험</a><a href="print.html" id="printNav">인쇄<span class="opt">하기</span></a></nav>
   <div class="top">
     <h1>틀린그림 찾기</h1>
     <div class="scene"><b id="stitle">장면</b><span id="splace"></span></div>
     <div class="hud">
       <div class="chip" title="걸린 시간"><time id="clock">0:00</time></div>
       <div class="chip" title="찾은 개수"><span id="count">0/7</span><span class="dots" id="dots"></span></div>
-      <button class="btn" id="restartBtn" title="찾은 곳을 지우고 처음부터 다시 찾아요">처음부터</button>
+      <button class="btn keepw" id="restartBtn" title="찾은 곳을 지우고 처음부터 다시 찾아요">처음부터</button>
       <button class="btn" id="hintBtn">힌트 3</button>
-      <button class="btn" id="revealBtn">정답 보기</button>
-      <a class="btn solid" id="printLink" href="print.html">인쇄</a>
+      <button class="btn keepw" id="revealBtn">정답 보기</button>
+      <button class="btn icon" id="soundBtn" aria-pressed="true" aria-label="효과음" title="효과음 켜기/끄기"></button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <div class="board" id="board">
-    <figure class="pane" id="pa"><div class="pic"><img alt="원래 그림" draggable="false"><svg viewBox="0 0 1000 750" preserveAspectRatio="none"></svg><div class="toast"></div></div><figcaption>원래 그림</figcaption></figure>
-    <figure class="pane" id="pb"><div class="pic"><img alt="바뀐 그림" draggable="false"><svg viewBox="0 0 1000 750" preserveAspectRatio="none"></svg><div class="toast"></div></div><figcaption>바뀐 그림</figcaption></figure>
+    <figure class="pane" id="pa"><figcaption><i></i>원래 그림</figcaption><div class="pic"><div class="stage"><img alt="원래 그림" draggable="false"><svg viewBox="0 0 1000 750" preserveAspectRatio="none" class="marks" aria-hidden="true"><g class="rings"></g><g class="fx"></g></svg><svg class="cur" viewBox="0 0 1000 750" preserveAspectRatio="none" aria-hidden="true"><g class="cursor" style="display:none"><circle class="o" r="26"/><circle class="i" r="26"/><path class="o" d="M-40 0h12M28 0h12M0 -40v12M0 28v12"/><path class="i" d="M-40 0h12M28 0h12M0 -40v12M0 28v12"/></g></svg></div><div class="toast"></div></div></figure>
+    <figure class="pane" id="pb"><figcaption><i></i>바뀐 그림</figcaption><div class="pic"><div class="stage"><img alt="바뀐 그림" draggable="false"><svg viewBox="0 0 1000 750" preserveAspectRatio="none" class="marks" aria-hidden="true"><g class="rings"></g><g class="fx"></g></svg><svg class="cur" viewBox="0 0 1000 750" preserveAspectRatio="none" aria-hidden="true"><g class="cursor" style="display:none"><circle class="o" r="26"/><circle class="i" r="26"/><path class="o" d="M-40 0h12M28 0h12M0 -40v12M0 28v12"/><path class="i" d="M-40 0h12M28 0h12M0 -40v12M0 28v12"/></g></svg></div><div class="toast"></div></div></figure>
   </div>
+  <div class="tools"><p class="tip" id="tip"></p><div class="after" id="after" hidden><button class="btn" id="again2">다시 하기</button><button class="btn solid" id="next2">다음 그림 ›</button></div><div class="zoomer" role="group" aria-label="그림 확대"><span>확대</span><button id="zOut" aria-label="작게 보기">−</button><output id="zLevel" aria-live="polite">1×</output><button id="zIn" aria-label="크게 보기">+</button><button id="zReset">원래대로</button></div></div>
   <ul class="found" id="found"></ul>
 </main>
 
-<section class="shelf">
+<section class="shelf" aria-labelledby="shelfTitle">
   <div class="wrap">
-    <div class="head"><div class="sets" id="sets" role="tablist" aria-label="그림 묶음"></div><button class="nav" id="prev" aria-label="이전 장면">‹</button><button class="nav" id="next" aria-label="다음 장면">›</button></div>
+    <h2 class="sr" id="shelfTitle">그림 고르기</h2>
+    <div class="head"><div class="sets" id="sets" role="group" aria-label="그림 묶음"></div><button class="nav" id="prev" aria-label="이전 장면">‹</button><button class="nav" id="next" aria-label="다음 장면">›</button></div>
     <div class="strip" id="strip"></div>
   </div>
 </section>
-<footer class="wrap">그림: 나노바나나3(gemini-nano-banana-3)로 생성 · 달라진 곳은 원본과 편집본의 픽셀 차이로 확정했어요<button class="linkbtn" id="wipe">기록 모두 지우기</button></footer>
+<footer class="wrap">그림은 AI 그림 도구(나노바나나)로 그렸어요 · 찾은 기록은 이 브라우저에만 남아요<button class="linkbtn" id="wipe">기록 모두 지우기</button></footer>
 
-<div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+<div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="doneTitle" aria-hidden="true">
   <div class="sheet">
-    <h3 id="doneTitle">다 찾았어요!</h3>
+    <h2 id="doneTitle">다 찾았어요!</h2>
     <p id="doneSub"></p>
     <div class="stats"><div><b id="dTime">0:00</b><span>걸린 시간</span></div><div><b id="dMiss">0</b><span>헛클릭</span></div><div><b id="dHint">0</b><span>힌트</span></div></div>
-    <div class="row"><button class="btn" id="again">다시 하기</button><a class="btn" id="donePrint" href="print.html">인쇄</a><button class="btn solid" id="goNext">다음 그림</button></div>
+    <div class="row"><button class="btn" id="again">다시 하기</button><button class="btn" id="look">그림 보기</button><button class="btn solid" id="goNext">다음 그림</button></div>
+    <a class="more" id="donePrint" href="print.html">이 그림 학습지로 인쇄하기</a>
   </div>
 </div>
 
-<script src="data.js?v=20261215"></script>
+<script src="data.js?v=20261222"></script>
+<script src="play.js"></script>
 <script>
 {
 const S = (window.SCENES || []).filter(s => s.answers);
@@ -171,6 +216,10 @@ const KEY = 'spotdiff-v1';
 const HINTS = 3, TOL = 1.18;
 const $ = id => document.getElementById(id);
 const panes = [$('pa'), $('pb')];
+let loadTok = 0, running = false, last = 0, doneTimer = 0, zf = 1;
+const MINPX = 20; // a tap within this many screen pixels of a difference still counts
+const coarse = matchMedia('(pointer: coarse)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const tipText = () => coarse.matches ? '달라진 곳을 눌러요. 두 손가락으로 벌리면 커져요.' : '두 그림에서 달라진 곳을 눌러요. 어느 쪽 그림을 눌러도 돼요.';
 let store = {};
 try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
 const hot = window.claude?.hot;
@@ -188,18 +237,35 @@ function state(id) { return store[id] || (store[id] = fresh()); }
 
 const cleared = s => store[s.id]?.best != null;
 
-function strip() {
+// rebuilding the buttons would drop keyboard focus, so remember which one had it
+function keepFocus(build) {
+  const f = document.activeElement, sel = f?.dataset?.set ? `#sets [data-set="${f.dataset.set}"]` : f?.dataset?.i ? `.card[data-i="${f.dataset.i}"]` : null;
+  build();
+  if (sel) document.querySelector(sel)?.focus({ preventScroll: true });
+}
+function strip() { keepFocus(stripNow); }
+function stripNow() {
   const set = setOf(S[cur]);
   $('sets').innerHTML = SETS.map(g => {
     const list = S.filter(s => setOf(s) === g.id);
-    return `<button role="tab" data-set="${esc(g.id)}" aria-selected="${g.id === set}">${esc(g.title)}<small>${list.filter(cleared).length}/${list.length}</small></button>`;
+    const c = list.filter(cleared).length;
+    return `<button data-set="${esc(g.id)}" aria-pressed="${g.id === set}" aria-label="${esc(g.title)}, ${list.length}장 중 ${c}장 완료">${esc(g.title)}<small>${c}/${list.length}</small></button>`;
   }).join('');
   $('strip').innerHTML = S.map((s, i) => {
     if (setOf(s) !== set) return '';
     const t = store[s.id], n = t ? t.found.length : 0, ok = cleared(s);
-    return `<button class="card" data-i="${i}" aria-current="${i === cur}"><div class="th"><img src="img/${esc(s.id)}-t.webp" alt="" loading="lazy"><span class="st ${ok ? 'ok' : ''}">${ok && !(n && !t.done) ? '완료 ' + fmt(t.best) : n + '/' + s.answers.length}</span></div><p>${esc(s.title)}<small>${esc(s.place)}</small></p></button>`;
+    const say = ok && !(n && !t.done) ? `완료, 최고 기록 ${fmt(t.best)}` : n ? `${s.answers.length}개 중 ${n}개 찾는 중` : '아직 안 함';
+    return `<button class="card" data-i="${i}"${i === cur ? ' aria-current="true"' : ''} aria-label="${esc(s.title)}, ${esc(say)}"><div class="th"><img src="img/${esc(s.id)}-t.webp" alt="" loading="lazy"><span class="st ${ok ? 'ok' : ''}">${ok && !(n && !t.done) ? '완료 ' + fmt(t.best) : n + '/' + s.answers.length}</span></div><p>${esc(s.title)}<small>${esc(s.place)}</small></p></button>`;
   }).join('');
+  // on a phone the set row scrolls: keep the chosen set in view and fade the edge while more is hidden
+  const row = $('sets'), on = row.querySelector('[aria-pressed=true]');
+  if (on && row.scrollWidth > row.clientWidth) {
+    const a = on.getBoundingClientRect(), b = row.getBoundingClientRect();
+    if (a.right > b.right - 8 || a.left < b.left) row.scrollLeft += a.left - b.left - 8;
+  }
+  setsFade();
 }
+function setsFade() { const r = $('sets'); r.classList.toggle('more', r.scrollWidth - r.scrollLeft - r.clientWidth > 2); }
 
 function ell(a, cls, k = 1) {
   const cx = a.x * 1000, cy = a.y * 750, rx = a.rx * 1000 * k, ry = a.ry * 750 * k;
@@ -211,11 +277,31 @@ function marks(animIdx = -1) {
   const s = S[cur];
   const html = s.answers.map((a, i) => {
     if (st.found.includes(i)) { const d = i === animIdx ? ' draw' : ''; return ell(a, 'ring o' + d) + ell(a, 'ring i' + d); }
-    if (st.revealed) return ell(a, 'ring rv');
+    if (st.revealed) return ell(a, 'ring rvo') + ell(a, 'ring rv');
     return '';
   }).join('');
-  panes.forEach(p => { p.querySelector('svg').innerHTML = html; });
+  // numbered badges, the same numbers as the list under the pictures; about 11px on screen at any size or zoom
+  const r = Math.max(17, 11000 / (panes[0].querySelector('.pic').clientWidth || 600)) / zf;
+  const placed = [];
+  const badges = order().map((i, k) => {
+    const a = s.answers[i];
+    // try the four corners of the ring, take the first that is inside the picture and clear of other badges
+    const opts = [[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => [
+      Math.min(1000 - r, Math.max(r, (a.x + sx * a.rx * .75) * 1000)),
+      Math.min(750 - r, Math.max(r, (a.y + sy * a.ry * .75) * 750))]);
+    // if every corner is crowded, take the one farthest from the badges already placed
+    const room = ([x, y]) => Math.min(Infinity, ...placed.map(([u, v]) => Math.hypot(x - u, y - v)));
+    const [bx, by] = opts.find(o => room(o) > r * 2.1) || opts.reduce((m, o) => room(o) > room(m) ? o : m);
+    placed.push([bx, by]);
+    const rv = !st.found.includes(i);
+    return `<g class="badge${rv ? ' rv' : ''}" transform="translate(${bx} ${by})"><circle r="${r}"/><text font-size="${r * 1.25}">${k + 1}</text></g>`;
+  }).join('');
+  // rings and badges live in their own group; hint glows and miss crosses sit in .fx and are never redrawn
+  panes.forEach(p => { p.querySelector('svg.marks .rings').innerHTML = html + badges; });
 }
+
+// found ones first in the order found, then (after 정답 보기) the rest
+const order = () => st.found.concat(st.revealed ? S[cur].answers.map((_, i) => i).filter(i => !st.found.includes(i)) : []);
 
 function hud(fresh = false) {
   const s = S[cur], n = s.answers.length;
@@ -225,22 +311,42 @@ function hud(fresh = false) {
   $('hintBtn').textContent = `힌트 ${left}`;
   $('hintBtn').disabled = left <= 0 || st.done;
   $('revealBtn').disabled = st.done;
-  $('restartBtn').disabled = !(st.found.length || st.revealed || st.hints || st.done);
-  const list = st.found.map((i, k) => `<li class="${fresh && k === st.found.length - 1 ? 'new' : ''}"><b>${k + 1}</b>${esc(s.answers[i].label || '찾았어요')}</li>`);
-  if (st.revealed) s.answers.forEach((a, i) => { if (!st.found.includes(i)) list.push(`<li class="rv"><b>?</b>${esc(a.label || '')}</li>`); });
-  $('found').innerHTML = list.length ? list.join('') : '<li class="empty">두 그림에서 달라진 곳을 눌러 보세요. 어느 쪽 그림을 눌러도 돼요.</li>';
+  $('restartBtn').disabled = !(st.found.length || st.misses || st.revealed || st.hints || st.done);
+  $('found').innerHTML = order().map((i, k) => {
+    const rv = !st.found.includes(i), cls = rv ? 'rv' : fresh && k === st.found.length - 1 ? 'new' : '';
+    return `<li class="${cls}"><button data-a="${i}" title="그림에서 보기"><b>${k + 1}</b>${esc(s.answers[i].label || '찾았어요')}${rv ? '<span class="sr"> (못 찾음)</span>' : ''}</button></li>`;
+  }).join('');
+  $('tip').textContent = st.revealed ? '점선 동그라미가 못 찾은 곳이에요. 아래 목록을 누르면 그 자리가 반짝여요.' : st.done ? '다 찾았어요! 다른 그림도 골라 보세요.' : st.found.length ? `${n - st.found.length}군데 남았어요.` : tipText();
+  $('after').hidden = !st.done;
 }
 
+// the clock starts at the first tap or hint and only counts while the page is visible
 function clock() {
-  clearInterval(tick);
-  const t0 = performance.now() - st.elapsed;
-  const show = () => { $('clock').textContent = fmt(st.elapsed); };
-  show();
-  if (st.done) return;
-  tick = setInterval(() => { if (!document.hidden) { st.elapsed = performance.now() - t0; show(); } }, 250);
+  clearInterval(tick); running = false;
+  $('clock').textContent = fmt(st.elapsed);
+  if (!st.done && (st.found.length || st.misses || st.hints)) run();
 }
+function run() {
+  if (running || st.done) return;
+  running = true; last = performance.now();
+  tick = setInterval(() => {
+    const now = performance.now();
+    if (!document.hidden) st.elapsed += now - last;
+    last = now; $('clock').textContent = fmt(st.elapsed);
+  }, 250);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!running) return;
+  const now = performance.now();
+  if (document.hidden) st.elapsed += now - last;
+  last = now; save();
+});
 
 function load(i, push = true) {
+  clearTimeout(doneTimer); doneTimer = 0;
+  recent = []; locked = 0;
+  panes.forEach(p => { const t = p.querySelector('.toast'); clearTimeout(t._h); t.classList.remove('on'); });
+  panes.forEach(p => { p.querySelector('svg.marks .fx').innerHTML = ''; });
   cur = (i + S.length) % S.length;
   const s = S[cur];
   st = state(s.id);
@@ -248,30 +354,36 @@ function load(i, push = true) {
   document.documentElement.dataset.set = setOf(s);
   $('stitle').textContent = s.title;
   $('splace').textContent = s.place;
-  panes[0].querySelector('img').src = `img/${s.id}-a.webp`;
-  panes[1].querySelector('img').src = `img/${s.id}-b.webp`;
+  const tok = ++loadTok;
+  panes.forEach((p, k) => { p.classList.add('loading'); p.querySelector('img').src = `img/${s.id}-${k ? 'b' : 'a'}.webp`; });
+  Promise.all(panes.map(p => p.querySelector('img').decode())).then(
+    () => { if (tok === loadTok) panes.forEach(p => p.classList.remove('loading')); },
+    () => { if (tok === loadTok) panes.forEach(p => { p.classList.remove('loading'); toast(p, '그림을 불러오지 못했어요. 새로고침해 주세요.', 6000); }); });
   $('lightNav').href = `light.html#s${s.id.slice(0, 2)}`;
-  $('printLink').href = $('printNav').href = $('donePrint').href = `print.html#spot:${s.id.slice(0, 2)}`;
+  $('printNav').href = $('donePrint').href = `print.html#spot:${s.id.slice(0, 2)}`;
   if (push && location.hash !== '#s' + s.id.slice(0, 2)) history.replaceState(null, '', '#s' + s.id.slice(0, 2));
   marks(); hud(); strip(); clock();
-  $('done').classList.remove('on');
+  Play.closeDialog($('done'));
+  zoom.reset(); Play.disarm($('revealBtn')); Play.disarm($('restartBtn'));
   const strp = $('strip'), card = strp.querySelector(`[data-i="${cur}"]`);
   const moved = shown !== setOf(s); shown = setOf(s);
-  if (card) strp.scrollTo({ left: card.offsetLeft - strp.offsetLeft - 8, behavior: moved ? 'auto' : 'smooth' });
+  if (card) strp.scrollTo({ left: card.offsetLeft - strp.offsetLeft - 6, behavior: moved || calm.matches ? 'auto' : 'smooth' });
 }
 
-function toast(p, msg) {
+function toast(p, msg, ms = 1400) {
   const t = p.querySelector('.toast');
   t.textContent = msg; t.classList.add('on');
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1200);
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms);
 }
 
 // index of the nearest answer under the point; -2 when it is one already found; -1 for a miss
-function hit(nx, ny) {
+// w = width of the picture on screen in px, so small differences still get a finger-sized target
+function hit(nx, ny, w = 1000) {
   const s = S[cur];
   let best = -1, bd = Infinity, onFound = false;
+  const mx = MINPX / w, my = MINPX / (w * .75);
   s.answers.forEach((a, i) => {
-    const d = ((nx - a.x) / (a.rx * TOL)) ** 2 + ((ny - a.y) / (a.ry * TOL)) ** 2;
+    const d = ((nx - a.x) / Math.max(a.rx * TOL, mx)) ** 2 + ((ny - a.y) / Math.max(a.ry * TOL, my)) ** 2;
     if (d > 1) return;
     if (st.found.includes(i)) onFound = true;
     else if (d < bd) { bd = d; best = i; }
@@ -279,42 +391,53 @@ function hit(nx, ny) {
   return best >= 0 ? best : onFound ? -2 : -1;
 }
 
-function press(e, p) {
+function press(p, nx, ny, w) {
   if (st.done || st.revealed) return;
   const now = performance.now();
-  if (now < locked) return;
-  const r = p.querySelector('.pic').getBoundingClientRect();
-  const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
-  const i = hit(nx, ny);
-  if (i === -2) return;
+  if (now < locked) { panes.forEach(q => toast(q, '천천히 찾아봐요')); return; }
+  Play.disarm($('revealBtn')); Play.disarm($('restartBtn'));
+  run();
+  const i = hit(nx, ny, w);
+  if (i === -2) { toast(p, '이미 찾은 곳이에요'); Play.say('이미 찾은 곳이에요.'); return; }
   if (i >= 0) {
     st.found.push(i);
     marks(i); hud(true); save();
-    if (st.found.length === S[cur].answers.length) finish();
-    else strip();
+    const n = S[cur].answers.length;
+    if (st.found.length === n) finish();
+    else {
+      strip(); Play.sound('found');
+      toast(p, `${st.found.length}. ${S[cur].answers[i].label || '찾았어요!'}`, 1800);
+      Play.say(`찾았어요! ${S[cur].answers[i].label || ''}. ${st.found.length}개 찾고 ${n - st.found.length}개 남았어요.`);
+    }
     return;
   }
-  st.misses++; save();
+  st.misses++; save(); Play.sound('miss'); Play.say('거기는 같아요. 다시 찾아봐요.');
+  $('restartBtn').disabled = false;
   const x = nx * 1000, y = ny * 750, d = 14;
   const cross = cls => `<path class="miss ${cls}" d="M${x - d} ${y - d}L${x + d} ${y + d}M${x + d} ${y - d}L${x - d} ${y + d}"/>`;
-  const svg = p.querySelector('svg');
+  const svg = p.querySelector('svg.marks .fx');
   svg.insertAdjacentHTML('beforeend', cross('o') + cross(''));
-  setTimeout(() => svg.querySelectorAll('.miss').forEach(m => { if (getComputedStyle(m).opacity === '0') m.remove(); }), 1200);
+  const made = [...svg.querySelectorAll('.miss')].slice(-2);
+  setTimeout(() => made.forEach(m => m.remove()), 1000);
   p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
   recent = recent.filter(t => now - t < 3000).concat(now);
-  if (recent.length >= 4) { locked = now + 1800; recent = []; toast(p, '천천히 찾아봐요'); }
+  if (recent.length >= 4) { locked = now + 1800; recent = []; panes.forEach(q => toast(q, '천천히 찾아봐요')); Play.say('잠깐 쉬었다가 천천히 찾아봐요.'); }
 }
 
 function finish() {
   const prev = st.best;
   if (!st.revealed) st.best = prev == null ? st.elapsed : Math.min(prev, st.elapsed);
-  st.done = true; clearInterval(tick); save(); hud(); strip();
+  st.done = true; clearInterval(tick); running = false; save(); hud(); strip();
+  zoom.reset();   // the finished picture is shown whole, with every ring
   $('doneTitle').textContent = st.revealed ? '정답을 모두 확인했어요' : prev != null && st.elapsed < prev ? '새 기록이에요!' : '다 찾았어요!';
   $('doneSub').textContent = S[cur].title + (st.best != null && prev != null ? ` · 최고 기록 ${fmt(st.best)}` : '');
   $('dTime').textContent = fmt(st.elapsed);
   $('dMiss').textContent = st.misses;
   $('dHint').textContent = st.hints;
-  setTimeout(() => { $('done').classList.add('on'); $('goNext').focus(); }, st.revealed ? 300 : 650);
+  if (!st.revealed) Play.sound('done');
+  Play.say(st.revealed ? '정답을 모두 보여 줬어요.' : `다 찾았어요! 걸린 시간 ${fmt(st.elapsed)}.`);
+  if (!st.revealed) doneTimer = setTimeout(() => { doneTimer = 0; Play.dialog($('done'), $('goNext')); }, 650);
+  else $('next2').focus({ preventScroll: true });
 }
 
 function hint() {
@@ -323,35 +446,96 @@ function hint() {
   const left = s.answers.map((a, i) => i).filter(i => !st.found.includes(i));
   if (!left.length) return;
   const a = s.answers[left[Math.floor(Math.random() * left.length)]];
+  showPic(panes[0]);   // pressed H while looking at the list: bring the picture into view first
   const ang = Math.random() * Math.PI * 2, j = 0.45;
   const h = { x: a.x + Math.cos(ang) * a.rx * j, y: a.y + Math.sin(ang) * a.ry * j, rx: Math.max(a.rx, a.ry * .75) * 2.3, ry: Math.max(a.ry, a.rx * 1.33) * 2.3 };
-  st.hints++; save(); hud();
+  st.hints++; save(); hud(); run();
+  zoom.center(h.x, h.y);  // when zoomed, bring the hint into view first
   panes.forEach(p => {
-    const svg = p.querySelector('svg');
+    const svg = p.querySelector('svg.marks .fx');
     svg.insertAdjacentHTML('beforeend', ell(h, 'hint'));
     const el = svg.lastElementChild;
+    if (p === panes[0]) { Play.sound('hint'); Play.say('반짝이는 동그라미 근처에 달라진 곳이 있어요.'); }
     setTimeout(() => el.remove(), 2400);
   });
 }
 
 function reveal() {
   if (st.done) return;
-  st.revealed = true; marks(); finish();
+  if (!Play.twoStep($('revealBtn'), '정답 보기?', 3000, '한 번 더 누르면 정답을 모두 보여 줘요')) return;
+  st.revealed = true; zoom.reset(); marks(); finish();   // zoom out so every answer is on screen
 }
 
-panes.forEach(p => p.querySelector('.pic').addEventListener('pointerdown', e => { if (e.button === 0) press(e, p); }));
+let marksRaf = 0;
+const zoom = Play.zoomable(panes.map(p => p.querySelector('.pic')), {
+  onTap: (pic, nx, ny, w) => press(pic.closest('.pane'), nx, ny, w),
+  onZoom: z => {
+    $('zOut').disabled = $('zReset').disabled = z <= 1.001; $('zIn').disabled = z >= 3.99;
+    $('zLevel').textContent = (Math.round(z * 10) / 10) + '×';
+    const was = zf; zf = z;
+    // badges keep their on-screen size; redraw at most once a frame while pinching
+    if (st && Math.abs(was - z) > .001 && !marksRaf) marksRaf = requestAnimationFrame(() => { marksRaf = 0; marks(); });
+  },
+  label: '틀린그림 (두 그림이 함께 움직여요)'
+});
+// one keyboard stop is enough: both pictures share the cursor
+panes[1].querySelector('.pic').tabIndex = -1;
+panes[1].querySelector('.pic').setAttribute('aria-label', '바뀐 그림. 원래 그림과 같은 자리를 눌러도 똑같이 판정해요.');
+// on a phone the list sits below the picture: bring the picture into view first so the glow is seen
+function showPic(pic) {
+  const r = pic.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) pic.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+}
+function flash(i) {
+  const a = S[cur].answers[i];
+  showPic(panes[0]);
+  zoom.center(a.x, a.y);
+  panes.forEach(p => {
+    const svg = p.querySelector('svg.marks .fx');
+    svg.insertAdjacentHTML('beforeend', ell({ ...a, rx: a.rx * 1.5, ry: a.ry * 1.5 }, 'hint'));
+    const el = svg.lastElementChild; setTimeout(() => el.remove(), 2400);
+  });
+}
+$('found').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) flash(+b.dataset.a); });
+coarse.addEventListener?.('change', () => hud());
+$('zIn').addEventListener('click', () => zoom.in());
+$('zOut').addEventListener('click', () => zoom.out());
+$('zReset').addEventListener('click', () => zoom.reset());
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>';
+const soundUi = () => {
+  const on = Play.soundOn();
+  $('soundBtn').innerHTML = SPK + (on ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>') + '</svg>';
+  $('soundBtn').setAttribute('aria-pressed', on); $('soundBtn').title = on ? '효과음 끄기' : '효과음 켜기';
+};
+$('soundBtn').addEventListener('click', () => { Play.soundOn(!Play.soundOn()); soundUi(); });
+soundUi();
+new ResizeObserver(() => document.documentElement.style.setProperty('--top', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));
+$('sets').addEventListener('scroll', setsFade, { passive: true });
+addEventListener('resize', setsFade);
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => marks(), 200); });
 $('hintBtn').addEventListener('click', hint);
 $('revealBtn').addEventListener('click', reveal);
 $('prev').addEventListener('click', () => load(cur - 1));
 $('next').addEventListener('click', () => load(cur + 1));
 $('goNext').addEventListener('click', () => load(cur + 1));
 $('again').addEventListener('click', () => { restart(S[cur].id); load(cur); });
-$('restartBtn').addEventListener('click', () => { restart(S[cur].id); load(cur); });
-$('wipe').addEventListener('click', () => {
-  if (!confirm('이 브라우저에 저장된 찾기 기록(찾은 곳, 걸린 시간, 최고 기록)을 모두 지울까요?')) return;
-  store = {}; save(); load(cur);
+$('again2').addEventListener('click', () => { restart(S[cur].id); load(cur); });
+$('next2').addEventListener('click', () => load(cur + 1));
+$('look').addEventListener('click', () => { Play.closeDialog($('done')); $('next2').focus({ preventScroll: true }); });
+$('restartBtn').addEventListener('click', () => {
+  if (st.found.length && !st.done && !Play.twoStep($('restartBtn'), '처음부터?', 3000, '한 번 더 누르면 찾은 곳을 지우고 처음부터 해요')) return;
+  restart(S[cur].id); load(cur); Play.say('처음부터 다시 찾아요.');
 });
-$('done').addEventListener('click', e => { if (e.target.id === 'done') $('done').classList.remove('on'); });
+$('wipe').addEventListener('click', () => {
+  if (!Play.twoStep($('wipe'), '한 번 더 누르면 이 브라우저의 기록을 모두 지워요', 4000)) return;
+  store = {}; save(); load(cur); Play.say('기록을 모두 지웠어요.');
+});
+$('done').addEventListener('click', e => { if (e.target.id === 'done') Play.closeDialog($('done')); });
+$('done').addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const f = [...$('done').querySelectorAll('button,a')], i = f.indexOf(document.activeElement);
+  if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+});
 $('strip').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) load(+c.dataset.i); });
 $('sets').addEventListener('click', e => {
   const b = e.target.closest('[data-set]');
@@ -360,11 +544,12 @@ $('sets').addEventListener('click', e => {
   load(list.find(i => !cleared(S[i])) ?? list[0]);
 });
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'Escape') { Play.closeDialog($('done')); return; }
+  // page-wide shortcuts, but never while a button, link or field has focus or the dialog is open
+  if (e.target.closest?.('button,a,input,select,textarea') || $('done').classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'ArrowRight') load(cur + 1);
   else if (e.key === 'ArrowLeft') load(cur - 1);
   else if (e.key === 'h' || e.key === 'H') hint();
-  else if (e.key === 'Escape') $('done').classList.remove('on');
 });
 const fromHash = () => { const m = /^#s(\d\d)$/.exec(location.hash); return m ? Math.max(0, S.findIndex(s => s.id.startsWith(m[1]))) : 0; };
 window.addEventListener('hashchange', () => { const i = fromHash(); if (i !== cur) load(i, false); });

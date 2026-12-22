@@ -22,34 +22,48 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}   /* hidden always wins over a display rule (touch sizes, flex rows) */
 @page{size:A4 portrait;margin:0}
-:root{--bg:#e9e4d8;--panel:#fbf8f1;--ink:#2a2620;--soft:#6c655a;--line:#d6cfbf;--acc:#3d6b58;--mark:#f6c344;--red:#d8452f}
+:root{--bg:#e9e4d8;--panel:#fbf8f1;--ink:#2a2620;--soft:#5f584e;--line:#d6cfbf;--acc:#3d6b58;--mark:#f6c344;--red:#c43622}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:15px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--mark);outline-offset:2px}
+button:focus-visible,a:focus-visible,summary:focus-visible,label:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--mark)}
 .app{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:100vh}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
-.ui{background:var(--panel);border-right:1px solid var(--line);padding:18px 18px 28px;display:flex;flex-direction:column;gap:16px}
-@media(min-width:861px){.ui{position:sticky;top:0;height:100vh;overflow-y:auto}}
-.modes{display:flex;flex-wrap:wrap;gap:6px}
-.modes a{padding:3px 11px;border-radius:14px;color:var(--soft);text-decoration:none;font-size:13px;border:1px solid var(--line)}
+.ui{background:var(--panel);border-right:1px solid var(--line);padding:18px 18px 0;display:flex;flex-direction:column;gap:12px}
+.ui>*{flex-shrink:0}
+@media(min-width:861px){.ui{position:sticky;top:0;height:100vh;overflow-y:auto;scroll-padding-bottom:calc(var(--act,140px) + 12px)}}
+/* keyboard focus scrolls a thumbnail clear of the sticky print bar */
+@media(max-width:860px){html{scroll-padding-bottom:calc(var(--act,190px) + 12px)}}
+.modes{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0}
+.modes a{padding:6px 10px;border-radius:16px;color:var(--soft);text-decoration:none;font-size:14px;border:1px solid var(--line)}
 .modes a[aria-current=page]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.modes .opt{display:none}
 h1{font:400 30px/1.1 "Jua",sans-serif;margin:0}
 .ui h2{font:400 16px/1.2 "Jua",sans-serif;margin:0 0 6px;color:var(--soft)}
 .seg{display:flex;border-radius:22px;background:#ece6d8;padding:3px}
 .seg button{flex:1;min-height:38px;border:0;border-radius:19px;background:transparent;font-size:15px;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .checks{display:flex;flex-direction:column;gap:6px}
-.checks label{display:flex;align-items:center;gap:8px;min-height:32px}
+.checks label{display:flex;align-items:center;gap:8px;min-height:36px}
+.checks label[hidden]{display:none}
+.seg.three button{font-size:14px;padding:0 4px}
+.note{margin:6px 2px 0;font-size:13.5px;color:var(--soft)}
+.act{position:sticky;bottom:0;margin:auto -18px 0;padding:12px 18px 18px;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;z-index:1}
+.act .sum{margin:0}
+.jump{display:none;width:100%;border:0;background:none;text-align:center;color:var(--acc);font:inherit;font-size:15px;padding:6px 0 0;cursor:pointer}
+@media(max-width:860px){.jump{display:block}}
+.how{font-size:13.5px;color:var(--soft)}.how summary{cursor:pointer;display:list-item;padding:6px 0}.how summary:hover{color:var(--ink)}.how p{margin:4px 0 0}
 .checks input{width:18px;height:18px;accent-color:var(--acc)}
 .pickhead{display:flex;align-items:center;gap:8px}
 .pickhead h2{flex:1;margin:0}
-.mini{border:1px solid var(--line);background:#fff;border-radius:14px;padding:2px 10px;font-size:13px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:16px;padding:0 12px;min-height:32px;font-size:14px}
 .group{margin-top:8px}
-.group b{display:block;font:400 14px/1.2 "Jua",sans-serif;color:var(--acc);margin:6px 0 6px}
+.group b{display:flex;align-items:center;gap:8px;font:400 15px/1.2 "Jua",sans-serif;color:var(--acc);margin:8px 0 6px}
+.group b .mini{font-family:"Gowun Dodum",sans-serif;font-size:13px;line-height:1;color:var(--soft);margin-left:auto}
 .thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(max-width:860px){.thumbs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 .thumbs label{position:relative;display:block;border-radius:9px;overflow:hidden;border:3px solid transparent;background:#ddd5c4;cursor:pointer}
@@ -64,6 +78,10 @@ h1{font:400 30px/1.1 "Jua",sans-serif;margin:0}
 .preview{padding:22px 18px 40px;overflow-x:auto}
 .pages{display:flex;flex-direction:column;align-items:center;gap:18px;zoom:var(--z,1)}
 .empty{color:var(--soft);text-align:center;padding:60px 0}
+.pvbar{display:none;justify-content:space-between;align-items:center;gap:10px;max-width:210mm;margin:0 auto 14px}
+.pvbar .up{border:0;background:none;padding:0;color:var(--acc);font:inherit;font-size:15px;min-height:44px;cursor:pointer}
+.pvbar .go{min-height:44px;padding:0 22px;font-size:17px}
+@media(max-width:860px){.pvbar{display:flex}}
 
 /* A4 pages */
 .page{width:210mm;height:297mm;padding:12mm 12mm 10mm;background:#fff;color:#1a1a1a;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;position:relative}
@@ -90,7 +108,7 @@ h1{font:400 30px/1.1 "Jua",sans-serif;margin:0}
 .find li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2mm;border:.25mm dashed #999;border-radius:2.4mm;font-size:4mm;position:relative}
 .find li img{width:19mm;height:19mm;object-fit:contain}
 .find li::after{content:"";position:absolute;right:2mm;top:2mm;width:4mm;height:4mm;border:.3mm solid #1a1a1a;border-radius:.8mm}
-.pf{margin-top:auto;padding-top:2mm;font-size:3mm;color:#777;display:flex;justify-content:space-between}
+.pf{margin-top:auto;padding-top:2mm;font-size:3mm;color:#595959;display:flex;justify-content:space-between}
 .key h2{font:400 8mm/1.1 "Jua",sans-serif;margin:0}
 .key .ans{display:grid;grid-template-columns:118mm 1fr;gap:5mm;margin-top:5mm;padding-top:4mm;border-top:.3mm solid #bbb}
 .key .ph + .ans{border-top:0;padding-top:0}
@@ -98,14 +116,18 @@ h1{font:400 30px/1.1 "Jua",sans-serif;margin:0}
 .key .pp{width:118mm;height:88.5mm;margin:0}
 .key ol{margin:0;padding-left:5.5mm;font-size:3.7mm;line-height:1.55}
 .pp svg{position:absolute;inset:0;width:100%;height:100%}
-.pp svg ellipse{fill:none;stroke:var(--red);stroke-width:3.2}
-.pp svg .bd{fill:var(--red)}
+.pp svg ellipse{fill:none;stroke:var(--red);stroke-width:3.2;vector-effect:non-scaling-stroke}
+.pp svg ellipse.halo{stroke:#fff;stroke-width:7}
+.pp svg .bd{fill:var(--red);stroke:#fff;stroke-width:2.5}
 .pp svg text{fill:#fff;font:700 22px "Gowun Dodum",sans-serif;text-anchor:middle;dominant-baseline:central}
+
+@media(pointer:coarse){.modes a,.mini{min-height:44px;display:inline-flex;align-items:center}.checks label{min-height:44px}.seg button{min-height:44px}.how summary{min-height:44px;padding:11px 0}.jump{min-height:44px;line-height:44px;padding:0}}
+.ui:focus,.preview:focus{outline:none}
 
 @media print{
   body{background:#fff}
   .app{display:block}
-  .ui{display:none}
+  .ui,.pvbar{display:none}
   .preview{padding:0;overflow:visible}
   .pages{zoom:1;gap:0;display:block}
   .page{box-shadow:none;break-after:page}
@@ -115,29 +137,32 @@ h1{font:400 30px/1.1 "Jua",sans-serif;margin:0}
 </head>
 <body>
 <div class="app">
-  <aside class="ui">
-    <nav class="modes" aria-label="놀이 고르기"><a href="index.html">틀린그림 찾기</a><a href="hidden.html">숨은그림 찾기</a><a href="light.html">조명 실험</a><a href="print.html" aria-current="page">인쇄하기</a></nav>
+  <aside class="ui" id="choose" tabindex="-1">
+    <nav class="modes" aria-label="놀이 고르기"><a href="index.html">틀린그림<span class="opt">&nbsp;찾기</span></a><a href="hidden.html">숨은그림<span class="opt">&nbsp;찾기</span></a><a href="light.html">조명 실험</a><a href="print.html" aria-current="page">인쇄<span class="opt">하기</span></a></nav>
     <h1>인쇄하기</h1>
-    <div><h2>종류</h2><div class="seg" role="group" aria-label="종류"><button id="kSpot" aria-pressed="true">틀린그림 찾기</button><button id="kHid" aria-pressed="false">숨은그림 찾기</button></div></div>
+    <div><h2>종류</h2><div class="seg" role="group" aria-label="종류"><button id="kSpot" aria-pressed="true">틀린그림 찾기</button><button id="kHid" aria-pressed="false">숨은그림 찾기</button></div><p class="note" id="tipColor"></p></div>
     <div id="verBox"><h2>그림</h2><div class="seg" role="group" aria-label="그림 종류"><button id="vLine" aria-pressed="true">색칠용(선 그림)</button><button id="vColor" aria-pressed="false">컬러</button></div></div>
+    <div><h2>인쇄할 것</h2><div class="seg three" role="group" aria-label="인쇄할 것"><button id="pBoth" aria-pressed="true">학습지+정답지</button><button id="pSheets" aria-pressed="false">학습지만</button><button id="pKey" aria-pressed="false">정답지만</button></div>
+      <details class="how"><summary>도움말: 나눠 줄 학습지와 정답지 따로 뽑기</summary><p>반 전체에 나눠 줄 때는 ‘학습지만’으로 필요한 만큼, 정답지는 ‘정답지만’으로 한 부 따로 뽑으세요.</p><p>A4 세로로 맞춰 두었어요. 인쇄 창에서 배율은 ‘기본값(100%)’, 머리글·바닥글은 끄면 깔끔하게 나와요. ‘PDF로 저장’을 고르면 파일로도 받을 수 있어요.</p></details></div>
     <div class="checks">
       <label><input type="checkbox" id="oName" checked>학년·반·이름 칸 넣기</label>
-      <label><input type="checkbox" id="oKey" checked>맨 뒤에 정답지 붙이기</label>
       <label><input type="checkbox" id="oItems" checked><span id="oItemsTxt">찾을 물건 그림 넣기</span></label>
     </div>
     <div>
-      <div class="pickhead"><h2>그림 고르기</h2><button class="mini" id="all">모두</button><button class="mini" id="none">비우기</button></div>
+      <div class="pickhead"><h2>그림 고르기</h2><button class="mini" id="toChecked" type="button" hidden>고른 그림</button><button class="mini" id="all">모두</button><button class="mini" id="none">비우기</button></div>
       <div id="pick"></div>
     </div>
-    <p class="sum" id="sum"></p>
+    <div class="act">
+    <p class="sum" id="sum" aria-live="polite"></p>
     <button class="go" id="go">인쇄하기</button>
-    <p class="tip">A4 세로로 맞춰 두었어요. 인쇄 창에서 배율은 ‘기본값(100%)’, 머리글·바닥글은 끄면 깔끔하게 나와요. ‘PDF로 저장’을 고르면 파일로도 받을 수 있어요.</p>
+    <button class="jump" type="button" data-to="preview">미리보기 보기 ↓</button>
+    </div>
   </aside>
-  <main class="preview" id="preview"><div class="pages" id="pages"></div></main>
+  <main class="preview" id="preview" tabindex="-1" aria-label="인쇄 미리보기"><div class="pvbar"><button class="up" type="button" data-to="choose">↑ 그림 고르기</button><button class="go" id="go2" type="button">인쇄하기</button></div><div class="pages" id="pages"></div></main>
 </div>
 
-<script src="data.js?v=20261215"></script>
-<script src="hidden-data.js?v=20261215"></script>
+<script src="data.js?v=20261222"></script>
+<script src="hidden-data.js?v=20261222"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -147,20 +172,27 @@ const SETS = window.SETS || [];
 const HID = (window.HIDDEN || []).filter(s => s.answers && s.answers.length);
 const KEY = 'printpic-v1';
 const hot = window.claude?.hot;
-let o = { kind: 'spot', ver: 'line', name: true, key: true, items: true, sel: { spot: [], hidden: [] } };
-try { Object.assign(o, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+let o = { kind: 'spot', ver: 'line', name: true, key: true, part: 'both', items: true, sel: { spot: [], hidden: [] } };
+let pickKind = null;
+try {
+  const kept = JSON.parse(localStorage.getItem(KEY) || '{}');
+  if (!('part' in kept) && kept.key === false) kept.part = 'sheets';  // older saves had a single on/off for the key
+  Object.assign(o, kept);
+} catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
 const list = () => o.kind === 'spot' ? SPOT : HID;
 const chosen = () => list().filter(s => o.sel[o.kind].includes(s.id));
 const setTitle = s => (SETS.find(g => g.id === (s.set || 'cozy')) || {}).title || '';
 
 function fromHash() {
-  const m = /^#(spot|hidden):([\w,-]+)$/.exec(location.hash);
+  const m = /^#(spot|hidden):([\w,-]+?)(?::(line|color))?$/.exec(location.hash);
   if (!m) return;
   o.kind = m[1];
+  if (m[3]) o.ver = m[3];
   const want = m[2].split(',');
   const ids = (m[1] === 'spot' ? SPOT : HID).filter(s => want.some(w => s.id.startsWith(w))).map(s => s.id);
   if (ids.length) o.sel[o.kind] = ids;
+  return ids.length > 0;
 }
 
 function controls() {
@@ -170,23 +202,46 @@ function controls() {
   $('verBox').hidden = o.kind !== 'hidden';
   $('vLine').setAttribute('aria-pressed', o.ver === 'line');
   $('vColor').setAttribute('aria-pressed', o.ver === 'color');
-  $('oName').checked = o.name; $('oKey').checked = o.key; $('oItems').checked = o.items;
-  $('oItems').closest('label').hidden = o.kind !== 'hidden';
-  const groups = o.kind === 'spot'
-    ? SETS.map(g => ({ title: g.title, items: SPOT.filter(s => (s.set || 'cozy') === g.id) })).filter(g => g.items.length)
-    : [{ title: '', items: HID }];
-  $('pick').innerHTML = groups.map(g => `<div class="group">${g.title ? `<b>${esc(g.title)}</b>` : ''}<div class="thumbs">${g.items.map(s =>
-    `<label><input type="checkbox" value="${esc(s.id)}" ${o.sel[o.kind].includes(s.id) ? 'checked' : ''}><img src="img/${esc(s.id)}-t.webp" alt="" loading="lazy"><span>${esc(s.title)}</span></label>`).join('')}</div></div>`).join('');
+  $('oName').checked = o.name; $('oItems').checked = o.items;
+  $('oItems').closest('label').hidden = o.kind !== 'hidden' || o.part === 'key';
+  [['pBoth', 'both'], ['pSheets', 'sheets'], ['pKey', 'key']].forEach(([id, v]) => $(id).setAttribute('aria-pressed', o.part === v));
+  $('oName').closest('label').hidden = o.part === 'key';
+  $('oName').closest('.checks').hidden = o.part === 'key';   // no empty gap when nothing is left to tick
+  $('tipColor').textContent = o.kind === 'spot' ? '틀린그림은 색이 바뀐 곳이 많아서 흑백으로 뽑으면 찾기 어려워요. 컬러 프린터를 권해요.' : '';
+  $('tipColor').hidden = o.kind !== 'spot';
+  // the thumbnail list is rebuilt only when the kind changes, so focus stays put while ticking boxes
+  if (pickKind !== o.kind) {
+    pickKind = o.kind;
+    const groups = o.kind === 'spot'
+      ? SETS.map(g => ({ id: g.id, title: g.title, items: SPOT.filter(s => (s.set || 'cozy') === g.id) })).filter(g => g.items.length)
+      : [{ id: '', title: '', items: HID }];
+    $('pick').innerHTML = groups.map(g => `<div class="group">${g.title ? `<b>${esc(g.title)}<button class="mini" data-g="${esc(g.id)}" aria-label="${esc(g.title)} 모두 고르기">이 묶음 모두</button></b>` : ''}<div class="thumbs">${g.items.map(s =>
+      `<label><input type="checkbox" value="${esc(s.id)}"><img src="img/${esc(s.id)}-t.webp" alt="" loading="lazy"><span>${esc(s.title)}</span></label>`).join('')}</div></div>`).join('');
+  }
+  $('pick').querySelectorAll('input').forEach(i => { i.checked = o.sel[o.kind].includes(i.value); });
+  $('pick').querySelectorAll('[data-g]').forEach(b => {
+    const all = SPOT.filter(s => (s.set || 'cozy') === b.dataset.g).every(s => o.sel.spot.includes(s.id));
+    const name = SETS.find(g => g.id === b.dataset.g)?.title || '';
+    b.textContent = all ? '이 묶음 빼기' : '이 묶음 모두';
+    b.setAttribute('aria-label', `${name} ${all ? '모두 빼기' : '모두 고르기'}`);
+  });
 }
 
 const who = () => o.name ? `<div class="who"><div><span></span>학년</div><div><span></span>반</div><div><span></span>번</div><div class="nm">이름<span></span></div></div>` : '';
 const foot = (left, right) => `<div class="pf"><span>${esc(left)}</span><span>${esc(right)}</span></div>`;
 
 function rings(ans, w = 1000, h = 750) {
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${ans.map((a, i) => {
+  const placed = [];
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${ans.map((a, i) => {
     const cx = a.x * w, cy = a.y * h, rx = a.rx * w, ry = a.ry * h;
-    const bx = cx + rx * 0.72, by = cy - ry * 0.72;
-    return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><circle class="bd" cx="${bx}" cy="${by}" r="16"/><text x="${bx}" y="${by}">${i + 1}</text>`;
+    // number badge: first corner of the ring that stays inside the picture and clear of earlier badges
+    const opts = [[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => [
+      Math.min(w - 20, Math.max(20, cx + sx * rx * 0.72)), Math.min(h - 20, Math.max(20, cy + sy * ry * 0.72))]);
+    const room = ([x, y]) => Math.min(Infinity, ...placed.map(([u, v]) => Math.hypot(x - u, y - v)));
+    const [bx, by] = opts.find(o => room(o) > 36) || opts.reduce((m, o) => room(o) > room(m) ? o : m);   // crowded: farthest corner
+    placed.push([bx, by]);
+    const e = `cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"`;
+    return `<ellipse class="halo" ${e}/><ellipse ${e}/><circle class="bd" cx="${bx}" cy="${by}" r="16"/><text x="${bx}" y="${by}">${i + 1}</text>`;
   }).join('')}</svg>`;
 }
 
@@ -201,7 +256,7 @@ function spotPage(s, n, total) {
 function hidPage(s, n, total) {
   const img = o.ver === 'color' && s.color ? `${s.id}-color` : `${s.id}-line`;
   const items = s.answers.map(a => `<li>${o.items && a.item ? `<img src="img/icons/${esc(a.item)}.webp" alt="" onerror="this.remove()">` : ''}<span>${esc(a.label)}</span></li>`).join('');
-  const ask = o.ver === 'color' || !s.color
+  const ask = o.ver === 'color' && s.color
     ? `그림 속에 숨어 있는 물건 <b>${s.answers.length}개</b>를 찾아 ○표 하세요.`
     : `그림 속에 숨어 있는 물건 <b>${s.answers.length}개</b>를 찾아 ○표 하고, 예쁘게 색칠해 보세요.`;
   return `<section class="page hid"><div class="ph"><div class="t"><div class="k">숨은그림 찾기</div><h2>${esc(s.title)}</h2></div>${who()}</div>
@@ -226,12 +281,14 @@ function keyPages(items, total, start) {
 function render() {
   controls();
   const items = chosen();
-  const keyN = o.key ? Math.ceil(items.length / 2) : 0, total = items.length + keyN;
-  const pages = items.map((s, i) => o.kind === 'spot' ? spotPage(s, i + 1, total) : hidPage(s, i + 1, total));
-  if (o.key && items.length) pages.push(...keyPages(items, total, items.length + 1));
-  $('pages').innerHTML = pages.join('') || '<p class="empty">왼쪽에서 인쇄할 그림을 골라 주세요.</p>';
-  $('sum').textContent = items.length ? `A4 세로 ${total}쪽 — 학습지 ${items.length}쪽${keyN ? ` + 정답지 ${keyN}쪽` : ''}` : '';
-  $('go').disabled = !items.length;
+  const sheetN = o.part === 'key' ? 0 : items.length;
+  const keyN = o.part === 'sheets' ? 0 : Math.ceil(items.length / 2), total = sheetN + keyN;
+  const pages = o.part === 'key' ? [] : items.map((s, i) => o.kind === 'spot' ? spotPage(s, i + 1, total) : hidPage(s, i + 1, total));
+  if (keyN && items.length) pages.push(...keyPages(items, total, sheetN + 1));
+  $('pages').innerHTML = pages.join('') || '<p class="empty">인쇄할 그림을 골라 주세요.</p>';
+  $('sum').textContent = items.length ? (items.length === 1 ? `‘${items[0].title}’ 1장` : `그림 ${items.length}장`) + ` · A4 세로 ${total}쪽` + (sheetN && keyN ? ` (학습지 ${sheetN}쪽 + 정답지 ${keyN}쪽)` : sheetN ? ' (학습지만)' : ' (정답지만)') : '아직 고른 그림이 없어요.';
+  $('go').disabled = $('go2').disabled = !items.length;
+  $('toChecked').hidden = !items.length;
   fit();
 }
 
@@ -240,27 +297,73 @@ function fit() {
   $('pages').style.setProperty('--z', Math.min(1, w / px).toFixed(3));
 }
 
-$('kSpot').addEventListener('click', () => { o.kind = 'spot'; save(); render(); });
-$('kHid').addEventListener('click', () => { o.kind = 'hidden'; save(); render(); });
-$('vLine').addEventListener('click', () => { o.ver = 'line'; save(); render(); });
-$('vColor').addEventListener('click', () => { o.ver = 'color'; save(); render(); });
-['oName', 'oKey', 'oItems'].forEach(id => $(id).addEventListener('change', e => { o[{ oName: 'name', oKey: 'key', oItems: 'items' }[id]] = e.target.checked; save(); render(); }));
+const pickFirst = () => { if (!o.sel[o.kind].length && list().length) o.sel[o.kind] = [list()[0].id]; };
+// a change made here wins over the link the page was opened with: drop the old #spot:… so a reload keeps it
+function edit() { if (location.hash) history.replaceState(null, '', location.pathname + location.search); save(); render(); }
+$('kSpot').addEventListener('click', () => { o.kind = 'spot'; pickFirst(); edit(); });
+$('kHid').addEventListener('click', () => { o.kind = 'hidden'; pickFirst(); edit(); });
+[['pBoth', 'both'], ['pSheets', 'sheets'], ['pKey', 'key']].forEach(([id, v]) => $(id).addEventListener('click', () => { o.part = v; edit(); }));
+$('vLine').addEventListener('click', () => { o.ver = 'line'; edit(); });
+$('vColor').addEventListener('click', () => { o.ver = 'color'; edit(); });
+['oName', 'oItems'].forEach(id => $(id).addEventListener('change', e => { o[{ oName: 'name', oItems: 'items' }[id]] = e.target.checked; edit(); }));
+$('pick').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]');
+  if (!b) return;
+  const ids = new Set(o.sel.spot), group = SPOT.filter(s => (s.set || 'cozy') === b.dataset.g);
+  const all = group.every(s => ids.has(s.id));
+  group.forEach(s => all ? ids.delete(s.id) : ids.add(s.id));
+  o.sel.spot = SPOT.map(s => s.id).filter(id => ids.has(id));
+  edit();
+});
 $('pick').addEventListener('change', e => {
   if (e.target.type !== 'checkbox') return;
   const ids = new Set(o.sel[o.kind]);
   e.target.checked ? ids.add(e.target.value) : ids.delete(e.target.value);
   o.sel[o.kind] = list().map(s => s.id).filter(id => ids.has(id));
-  save(); render();
+  edit();
 });
-$('all').addEventListener('click', () => { o.sel[o.kind] = list().map(s => s.id); save(); render(); });
-$('none').addEventListener('click', () => { o.sel[o.kind] = []; save(); render(); });
+// the panel always opens at the top (options first); this button finds the chosen pictures in the list
+let jumping = false;
+$('toChecked').addEventListener('click', () => {
+  const c = $('pick').querySelector('input:checked')?.closest('label'); if (!c) return;
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  jumping = true; c.querySelector('input').focus({ preventScroll: true }); jumping = false;   // focus first, and skip the focus scroll below
+  if (matchMedia('(min-width: 861px)').matches) {
+    // wide layout: scroll only the left panel, so the preview on the right stays where it is
+    const ui = document.querySelector('.ui'), ur = ui.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    const room = document.querySelector('.act').getBoundingClientRect().top - ur.top;
+    ui.scrollTo({ top: Math.max(0, ui.scrollTop + cr.top - ur.top - Math.max(10, (room - cr.height) / 2)), behavior });
+  } else c.scrollIntoView({ block: 'center', behavior });
+});
+$('all').addEventListener('click', () => { o.sel[o.kind] = list().map(s => s.id); edit(); });
+$('none').addEventListener('click', () => { o.sel[o.kind] = []; edit(); });
+$('go2').addEventListener('click', () => $('go').click());
+// keyboard focus lands on the small checkbox; bring its whole card clear of the sticky print bar
+$('pick').addEventListener('focusin', e => {
+  if (jumping || !e.target.matches(':focus-visible')) return;   // keyboard only: moving the card under a mouse press would lose the click
+  const card = e.target.closest('label'); if (!card) return;
+  const wide = matchMedia('(min-width: 861px)').matches, ui = document.querySelector('.ui');
+  const r = card.getBoundingClientRect(), bar = document.querySelector('.act').getBoundingClientRect().top - 10;
+  const top = wide ? ui.getBoundingClientRect().top + 10 : 10;
+  const dy = r.bottom > bar ? r.bottom - bar : r.top < top ? r.top - top : 0;
+  if (dy) (wide ? ui : window).scrollBy(0, dy);
+});
+new ResizeObserver(() => document.documentElement.style.setProperty('--act', document.querySelector('.act').offsetHeight + 'px')).observe(document.querySelector('.act'));
+// jump between the choices and the preview without touching the address (it holds the chosen pictures)
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-to]'); if (!b) return;
+  const el = $(b.dataset.to);
+  el.focus({ preventScroll: true });   // focus first: focusing after a smooth scroll starts cancels it
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
 $('go').addEventListener('click', async () => {
   const imgs = [...$('pages').querySelectorAll('img')];
   imgs.forEach(i => { i.loading = 'eager'; });
-  $('go').disabled = true; $('go').textContent = '그림 준비 중…';
+  const btns = [$('go'), $('go2')];   // the bar above the preview shows the same state
+  btns.forEach(b => { b.disabled = true; b.textContent = '그림 준비 중…'; });
   await Promise.all(imgs.map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
   await document.fonts?.ready;
-  $('go').disabled = false; $('go').textContent = '인쇄하기';
+  btns.forEach(b => { b.disabled = false; b.textContent = '인쇄하기'; });
   window.print();
 });
 window.addEventListener('resize', fit);
@@ -268,10 +371,12 @@ window.addEventListener('hashchange', () => { fromHash(); save(); render(); });
 
 function start(data) {
   if (data && data.o) o = data.o;
+  if (!o.part) o.part = 'both';
   if (!HID.length) o.kind = 'spot';
   fromHash();
   if (!o.sel[o.kind].length && list().length) o.sel[o.kind] = [list()[0].id];
   render();
+
 }
 hot?.snapshot?.(() => ({ o }));
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
