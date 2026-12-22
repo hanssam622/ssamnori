@@ -6,7 +6,7 @@
     "category": "web-game",
     "badge": "웹게임",
     "thumbnail": "assets/thumbnails/fractionman.jpg",
-    "description": "분모·분자와 분수의 종류부터 가르기·모으기, 분수와 대분수의 덧셈·뺄셈까지 익히고 19종의 A4 학습지를 만들어 인쇄하는 전자칠판용 게임입니다.",
+    "description": "분모·분자와 분수의 종류부터 대분수의 덧셈·뺄셈까지 분수 조각을 직접 옮기고 묶고 쪼개며 익히는 전자칠판용 게임입니다. 19종의 A4 학습지와 태블릿 골든벨·시간 대결·단원 평가를 함께 쓸 수 있습니다.",
     "actions": [
       {
         "type": "play",
