@@ -575,6 +575,20 @@
     ]
   },
   {
+    "id": "malnyang-trial",
+    "updatedAt": "2026-12-23",
+    "title": "말냥말냥",
+    "category": "web-game",
+    "badge": "체험판",
+    "thumbnail": "assets/thumbnails/malnyang-trial.png",
+    "description": "고양이 마을에서 생활하며 언어를 배우는 체험판입니다. 러시아어, 일본어와 러시아어 사용자를 위한 한국어를 1~6회차까지 만나 보세요.",
+    "actions": [
+      { "type": "play", "label": "바로 플레이", "url": "https://malnyang-trial.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "external", "label": "새 창", "url": "https://malnyang-trial.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "info", "label": "설명", "url": "programs/malnyang-trial.html", "downloadKey": "" }
+    ]
+  },
+  {
     "id": "nunsaram-daejeonjaeng",
     "updatedAt": "2026-12-23",
     "title": "눈사람 대전쟁",
