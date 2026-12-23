@@ -575,6 +575,20 @@
     ]
   },
   {
+    "id": "nunsaram-daejeonjaeng",
+    "updatedAt": "2026-12-23",
+    "title": "눈사람 대전쟁",
+    "category": "web-game",
+    "badge": "웹게임",
+    "thumbnail": "assets/thumbnails/nunsaram-daejeonjaeng.png",
+    "description": "두 팀이 눈을 모아 거대 눈사람을 완성하는 교실 대전 게임입니다. 선생님이 방을 만들고 학생들은 방 번호로 참여합니다.",
+    "actions": [
+      { "type": "play", "label": "바로 플레이", "url": "https://nunsaram-daejeonjaeng.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "external", "label": "새 창", "url": "https://nunsaram-daejeonjaeng.thinkchain-hansang.workers.dev/", "downloadKey": "" },
+      { "type": "info", "label": "설명", "url": "programs/nunsaram-daejeonjaeng.html", "downloadKey": "" }
+    ]
+  },
+  {
     "id": "our-school-is-messy",
     "updatedAt": "2026-12-17",
     "title": "우리 학교 더러웡",
