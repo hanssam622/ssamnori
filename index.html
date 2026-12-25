@@ -99,6 +99,9 @@
         <button class="tab-btn" role="tab" aria-selected="false" aria-controls="translation-project" data-filter="translation-project" id="tab-translation-project">
           교과번역 프로젝트
         </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="grid-container" data-filter="legacy" id="tab-legacy">
+          레거시
+        </button>
       </div>
       <div class="sort-control" id="sort-control">
         <label for="project-sort">정렬</label>
@@ -118,6 +121,18 @@
     <!-- Portfolio Card Grid: generated from data/projects.json -->
     <div class="portfolio-grid" id="grid-container" aria-live="polite">
       <!-- STATIC_PROJECTS_START -->
+      <article class="portfolio-card" data-category="other-program" id="static-card-tlog2">
+        <div class="card-thumb-container">
+          <img src="assets/thumbnails/tlog2.png" alt="티로그 썸네일" class="card-thumb">
+          <span class="card-badge">최신 버전</span>
+        </div>
+        <div class="card-content">
+          <h2 class="card-title">티로그</h2>
+          <p class="card-desc">시간표와 진도, 출결과 누가기록을 한곳에서 관리하는 교사용 학급 운영 프로그램입니다. 내자리와 씽크체인의 기능을 통합했습니다.</p>
+          <div class="card-actions"><a href="https://drive.google.com/file/d/13WZCLwXejwFZdl9uNdbskw0j5UKttwaM/view?usp=drivesdk" class="btn btn-secondary" target="_blank" rel="noopener">Windows 다운로드</a><a href="https://drive.google.com/file/d/1DrmdDA0VWSIcTPcwSLqbGrhTW9PjDG1T/view?usp=drivesdk" class="btn btn-secondary" target="_blank" rel="noopener">Mac 다운로드</a><a href="programs/tlog2.html" class="btn btn-secondary">설명</a></div>
+          <div class="card-stats" data-stats-project="tlog2" data-stats-download="tlog2" hidden></div>
+        </div>
+      </article>
       <article class="portfolio-card" data-category="web-game" id="static-card-malnyang-trial">
         <div class="card-thumb-container">
           <img src="assets/thumbnails/malnyang-trial.png" alt="말냥말냥 썸네일" class="card-thumb">
@@ -466,38 +481,38 @@
           <div class="card-stats" data-stats-project="shapeman" data-stats-game="shapeman" hidden></div>
         </div>
       </article>
-      <article class="portfolio-card" data-category="other-program" id="static-card-seat">
+      <article class="portfolio-card hidden" data-category="legacy" id="static-card-seat">
         <div class="card-thumb-container">
           <img src="assets/thumbnails/naejari.png" alt="내자리 썸네일" class="card-thumb">
-          <span class="card-badge">파일</span>
+          <span class="card-badge">레거시</span>
         </div>
         <div class="card-content">
           <h2 class="card-title">내자리</h2>
-          <p class="card-desc">귀여운 캐릭터 감성으로 학생 자리를 바꾸고 뽑을 수 있는 교실용 자리바꾸기 프로그램입니다.</p>
+          <p class="card-desc">이전 버전의 자리바꾸기 프로그램입니다. 관련 기능은 새로운 티로그에 통합되었습니다.</p>
           <div class="card-actions"><a href="programs/naejari.html" class="btn btn-secondary">설명</a></div>
           <div class="card-stats" data-stats-project="seat" data-stats-download="seat" hidden></div>
         </div>
       </article>
-      <article class="portfolio-card" data-category="other-program" id="static-card-mindmap">
+      <article class="portfolio-card hidden" data-category="legacy" id="static-card-mindmap">
         <div class="card-thumb-container">
           <img src="assets/thumbnails/thinkchain.png" alt="씽크체인 (test) 썸네일" class="card-thumb">
-          <span class="card-badge">파일</span>
+          <span class="card-badge">레거시</span>
         </div>
         <div class="card-content">
           <h2 class="card-title">씽크체인 (test)</h2>
-          <p class="card-desc">간단한 마인드맵과 프로젝트 칸반보드를 사용할 수 있는 생각 정리 도구입니다.</p>
+          <p class="card-desc">이전 버전의 생각 정리 도구입니다. 관련 기능은 새로운 티로그에 통합되었습니다.</p>
           <div class="card-actions"><a href="programs/thinkchain.html" class="btn btn-secondary">설명</a></div>
           <div class="card-stats" data-stats-project="mindmap" data-stats-download="mindmap" hidden></div>
         </div>
       </article>
-      <article class="portfolio-card" data-category="other-program" id="static-card-tlog">
+      <article class="portfolio-card hidden" data-category="legacy" id="static-card-tlog">
         <div class="card-thumb-container">
           <img src="assets/thumbnails/tlog.png" alt="티로그 (test) 썸네일" class="card-thumb">
-          <span class="card-badge">파일</span>
+          <span class="card-badge">레거시</span>
         </div>
         <div class="card-content">
           <h2 class="card-title">티로그 (test)</h2>
-          <p class="card-desc">디지털 교무수첩과 수업자료 관리를 한곳에 모으는 교사용 업무 정리 프로그램입니다. 타이머, 달력, 파일 저장과 기록 및 메모, 학생 관리 기능을 지원합니다. 구글 드라이브를 이용한 동기화도 가능합니다.</p>
+          <p class="card-desc">이전 버전의 티로그입니다. 최신 기능은 새로 통합된 티로그에서 이용할 수 있습니다.</p>
           <div class="card-actions"><a href="programs/tlog.html" class="btn btn-secondary">설명</a></div>
           <div class="card-stats" data-stats-project="tlog" data-stats-download="tlog" hidden></div>
         </div>
@@ -600,6 +615,6 @@
   <!-- JS Controller -->
   <script src="stats-config.js?v=20260914b"></script>
   <script src="analytics.js?v=20261224snow"></script>
-  <script src="app.js?v=20261104"></script>
+  <script src="app.js?v=20261225legacy"></script>
 </body>
 </html>

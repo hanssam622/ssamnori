@@ -34,7 +34,7 @@ const cards = projects.map((project) => {
     hasDownload ? `data-stats-download="${escapeHtml(project.id)}"` : '',
   ].filter(Boolean).join(' ');
 
-  return `      <article class="portfolio-card" data-category="${escapeHtml(project.category)}" id="static-card-${escapeHtml(project.id)}">
+  return `      <article class="portfolio-card${project.category === 'legacy' ? ' hidden' : ''}" data-category="${escapeHtml(project.category)}" id="static-card-${escapeHtml(project.id)}">
         <div class="card-thumb-container">
           ${thumbnail}
           <span class="card-badge">${escapeHtml(project.badge)}</span>

@@ -257,10 +257,10 @@
     "id": "seat",
     "updatedAt": "2026-06-08",
     "title": "내자리",
-    "category": "other-program",
-    "badge": "파일",
+    "category": "legacy",
+    "badge": "레거시",
     "thumbnail": "assets/thumbnails/naejari.png",
-    "description": "귀여운 캐릭터 감성으로 학생 자리를 바꾸고 뽑을 수 있는 교실용 자리바꾸기 프로그램입니다.",
+    "description": "이전 버전의 자리바꾸기 프로그램입니다. 관련 기능은 새로운 티로그에 통합되었습니다.",
     "actions": [
       {
         "type": "download",
@@ -286,10 +286,10 @@
     "id": "mindmap",
     "updatedAt": "2026-06-08",
     "title": "씽크체인 (test)",
-    "category": "other-program",
-    "badge": "파일",
+    "category": "legacy",
+    "badge": "레거시",
     "thumbnail": "assets/thumbnails/thinkchain.png",
-    "description": "간단한 마인드맵과 프로젝트 칸반보드를 사용할 수 있는 생각 정리 도구입니다.",
+    "description": "이전 버전의 생각 정리 도구입니다. 관련 기능은 새로운 티로그에 통합되었습니다.",
     "actions": [
       {
         "type": "download",
@@ -315,10 +315,10 @@
     "id": "tlog",
     "updatedAt": "2026-06-08",
     "title": "티로그 (test)",
-    "category": "other-program",
-    "badge": "파일",
+    "category": "legacy",
+    "badge": "레거시",
     "thumbnail": "assets/thumbnails/tlog.png",
-    "description": "디지털 교무수첩과 수업자료 관리를 한곳에 모으는 교사용 업무 정리 프로그램입니다. 타이머, 달력, 파일 저장과 기록 및 메모, 학생 관리 기능을 지원합니다. 구글 드라이브를 이용한 동기화도 가능합니다.",
+    "description": "이전 버전의 티로그입니다. 최신 기능은 새로 통합된 티로그에서 이용할 수 있습니다.",
     "actions": [
       {
         "type": "download",
@@ -332,6 +332,20 @@
         "url": "programs/tlog.html",
         "downloadKey": ""
       }
+    ]
+  },
+  {
+    "id": "tlog2",
+    "updatedAt": "2026-12-24",
+    "title": "티로그",
+    "category": "other-program",
+    "badge": "최신 버전",
+    "thumbnail": "assets/thumbnails/tlog2.png",
+    "description": "시간표와 진도, 출결과 누가기록을 한곳에서 관리하는 교사용 학급 운영 프로그램입니다. 내자리와 씽크체인의 기능을 통합했습니다.",
+    "actions": [
+      { "type": "download", "label": "Windows 다운로드", "url": "https://drive.google.com/file/d/13WZCLwXejwFZdl9uNdbskw0j5UKttwaM/view?usp=drivesdk", "downloadKey": "" },
+      { "type": "download", "label": "Mac 다운로드", "url": "https://drive.google.com/file/d/1DrmdDA0VWSIcTPcwSLqbGrhTW9PjDG1T/view?usp=drivesdk", "downloadKey": "" },
+      { "type": "info", "label": "설명", "url": "programs/tlog2.html", "downloadKey": "" }
     ]
   },
   {

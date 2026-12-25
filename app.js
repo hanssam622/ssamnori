@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function applyProjectFilter() {
     const portfolioCards = document.querySelectorAll('.portfolio-card');
     portfolioCards.forEach((card) => {
-      const shouldShow = activeProjectFilter === 'all' || card.dataset.category === activeProjectFilter;
+      const shouldShow = activeProjectFilter === 'all' ? card.dataset.category !== 'legacy' : card.dataset.category === activeProjectFilter;
       card.classList.toggle('hidden', !shouldShow);
     });
   }
