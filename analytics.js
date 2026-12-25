@@ -15,7 +15,10 @@
   const IS_LOCAL = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
     || window.location.protocol === 'file:';
 
-  if (!IS_LOCAL) {
+  const home = document.getElementById('site-stats');
+  let consent = false;
+  try { consent = localStorage.getItem('ssamnori:analytics') === 'yes'; } catch {}
+  if (!IS_LOCAL && home && consent) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () {
       window.dataLayer.push(arguments);
@@ -28,6 +31,8 @@
 
     window.gtag('js', new Date());
     window.gtag('config', MEASUREMENT_ID, {
+      page_location: location.origin + location.pathname,
+      page_referrer: '',
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
     });
@@ -66,10 +71,7 @@
     const projectId = normalizeId(projectIdForLink(link));
     if (!projectId) return;
 
-    window.gtag('event', `download_${projectId}`, {
-      link_url: link.href,
-      transport_type: 'beacon',
-    });
+    record('download/' + projectId);
   });
 
   function formatNumber(value) {
@@ -85,7 +87,8 @@
     fetch(liveUrl + id, {method:'POST', credentials:'omit', referrerPolicy:'no-referrer', keepalive:true}).catch(() => {});
   }
   const path = location.pathname.match(/^\/ssamnori\/games\/([^/]+)\/(?:index\.html)?$/);
-  if (path) record(path[1]);
+  if (path) record(path[1] + '?mode=aggregate');
+  const sum = values => Object.values(values || {}).reduce((total,n) => total + Number(n), 0);
   let details;
   function renderCardStats(stats) {
     document.querySelectorAll('[data-stats-project]').forEach((container) => {
@@ -94,7 +97,7 @@
       const items = [];
 
       if (gameId && stats.games) {
-        const value = formatNumber(stats.games?.[gameId] || 0);
+        const value = formatNumber((stats.games[gameId] || 0) + (live?.games?.[gameId] || 0));
         items.push(`<span class="card-stat" title="이용 수 ${value}" aria-label="이용 수 ${value}">${EYE_ICON}<span aria-hidden="true">${value}</span></span>`);
       }
       const externalViews = stats.externalViews;
@@ -109,8 +112,8 @@
         items.push(`<span class="card-stat" title="시작 화면 조회수 ${value}" aria-label="시작 화면 조회수 ${value}">${EYE_ICON}<span aria-hidden="true">${value}</span></span>`);
       }
       if (downloadId && stats.downloads) {
-        const value = formatNumber(stats.downloads?.[downloadId] || 0);
-        items.push(`<span class="card-stat" title="다운로드 수 ${value}" aria-label="다운로드 수 ${value}">${DOWNLOAD_ICON}<span aria-hidden="true">${value}</span></span>`);
+        const value = formatNumber((stats.downloads[downloadId] || 0) + (live?.clicks?.[downloadId] || 0));
+        items.push(`<span class="card-stat" title="다운로드 클릭 ${value}" aria-label="다운로드 클릭 ${value}">${DOWNLOAD_ICON}<span aria-hidden="true">${value}</span></span>`);
       }
 
       if (!items.length) items.push(downloadId ? '다운로드 —' : '조회 —');
@@ -121,6 +124,11 @@
           : '<span class="card-stat">누적 집계만 지원</span>');
       }
       container.innerHTML = items.join('');
+      const policy = document.createElement('a');
+      policy.href = 'privacy.html#' + encodeURIComponent(projectId);
+      policy.textContent = '개인정보 안내';
+      policy.className = 'card-policy';
+      container.append(policy);
       container.hidden = items.length === 0;
     });
   }
@@ -132,8 +140,8 @@
     const values = {
       todayVisitors: stats.site.todayVisitors,
       totalVisitors: stats.site.totalVisitors,
-      totalGameViews: stats.site.totalGameViews,
-      totalDownloads: stats.site.totalDownloads,
+      totalGameViews: stats.site.totalGameViews + sum(live?.games),
+      totalDownloads: stats.site.totalDownloads + sum(live?.clicks),
     };
 
     Object.entries(values).forEach(([key, value]) => {
@@ -163,6 +171,14 @@
   }
 
   function init() {
+    const game = location.pathname.match(/\/games\/([^/]+)\//)?.[1];
+    if (game && game !== 'graphman') {
+      const link = document.createElement('a');
+      link.href = '../../privacy.html#' + (game === 'gugudan' ? 'gugudan-fighter' : encodeURIComponent(game));
+      link.textContent = '개인정보 안내';
+      link.style.cssText = 'position:fixed;bottom:4px;left:4px;z-index:9999;background:#102036;color:white;padding:5px 8px;border-radius:5px;font:12px sans-serif';
+      document.body.append(link);
+    }
     const dialog = document.getElementById('stats-login');
     if (!dialog) return;
     const form = dialog.querySelector('form');
@@ -222,7 +238,7 @@
         if (!response.ok) throw new Error(response.status === 401 ? '비밀번호가 맞지 않습니다.' : '통계 연결 실패');
         const result = await response.json();
         if (version !== generation) return;
-        live = {totals:result.totals};
+        live = {totals:result.totals,games:result.games,clicks:result.clicks};
         if (secret) {
           if (!password) expiry = setTimeout(closeStats, 30 * 60000);
           password = secret;
