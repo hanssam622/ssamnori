@@ -340,7 +340,7 @@
     "title": "티로그",
     "category": "other-program",
     "badge": "최신 버전",
-    "thumbnail": "assets/thumbnails/tlog2.png",
+    "thumbnail": "assets/tlog2/dashboard.png",
     "description": "시간표와 진도, 출결과 누가기록을 한곳에서 관리하는 교사용 학급 운영 프로그램입니다. 내자리와 씽크체인의 기능을 통합했습니다.",
     "actions": [
       { "type": "download", "label": "Windows 다운로드", "url": "https://drive.google.com/file/d/13WZCLwXejwFZdl9uNdbskw0j5UKttwaM/view?usp=drivesdk", "downloadKey": "" },

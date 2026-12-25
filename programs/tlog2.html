@@ -7,6 +7,22 @@
   <meta name="description" content="시간표, 진도, 출결과 기록을 한곳에서 관리하는 교사용 학급 운영 프로그램입니다.">
   <link rel="canonical" href="https://hanssam622.github.io/ssamnori/programs/tlog2.html">
   <link rel="stylesheet" href="../styles.css?v=20261030b">
+  <style>
+    .tlog-features { display:grid; gap:3rem; }
+    .tlog-feature { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.35fr); gap:1.75rem; align-items:center; }
+    .tlog-feature h3 { margin:0 0 .6rem; font-size:1.2rem; }
+    .tlog-feature p { margin:0; line-height:1.7; }
+    .tlog-feature figure { margin:0; min-width:0; }
+    .tlog-feature img { display:block; width:100%; height:auto; border:1px solid rgba(130,145,165,.35); border-radius:6px; }
+    .tlog-feature figcaption { margin-top:.45rem; font-size:.8rem; color:var(--text-secondary); }
+    .tlog-version { color:var(--text-secondary); font-size:.9rem; }
+    @media(max-width:760px) {
+      .program-hero { grid-template-columns:minmax(0,1fr); }
+      .program-preview { min-width:0; min-height:0; }
+      .tlog-feature { grid-template-columns:minmax(0,1fr); gap:1rem; }
+      .tlog-features { gap:2.25rem; }
+    }
+  </style>
   <script src="../stats-config.js?v=20261201"></script>
   <script src="../analytics.js?v=20261201"></script>
 </head>
@@ -19,16 +35,36 @@
     <a href="../index.html" class="program-back">← 목록으로</a>
     <section class="program-hero">
       <div><span class="program-kicker">Teacher's Workspace</span><h1 class="program-title">티로그</h1>
-        <p class="program-desc">시간표와 진도, 출결, 누가기록과 수업 자료를 관리하는 교사용 학급 운영 프로그램입니다. 이전 내자리와 씽크체인의 기능을 통합했습니다.</p>
+        <p class="program-desc">시간표부터 학생 기록, 자리 바꾸기, 수업 아이디어까지. 흩어진 교실 업무를 한곳에서 이어가는 교사용 학급 운영 프로그램입니다.</p>
         <div class="program-actions">
           <a href="https://drive.google.com/file/d/13WZCLwXejwFZdl9uNdbskw0j5UKttwaM/view?usp=drivesdk" class="btn btn-download-game">Windows 다운로드</a>
           <a href="https://drive.google.com/file/d/1DrmdDA0VWSIcTPcwSLqbGrhTW9PjDG1T/view?usp=drivesdk" class="btn btn-download-game">Mac 다운로드</a>
         </div>
       </div>
-      <div class="program-preview"><img src="../assets/thumbnails/tlog2.png" alt="티로그 로고"></div>
+      <div class="program-preview"><img src="../assets/tlog2/dashboard.png" alt="가상 학급 데이터가 표시된 티로그 대시보드"></div>
+    </section>
+    <section class="program-section"><h2>티로그의 매력</h2>
+      <p>수업 준비와 학급 운영을 위해 여러 프로그램을 오갈 필요를 줄여줍니다. 이전 내자리의 자리 바꾸기와 씽크체인의 생각 정리 기능도 함께 사용할 수 있습니다.</p>
+      <p>이 기기에만 저장하며 시작할 수도 있고, Google Drive 연결을 선택해 기기 간 동기화할 수도 있습니다. 연결 기능은 별도 설정이 필요합니다.</p>
+    </section>
+    <section class="program-section"><h2>화면으로 살펴보기</h2><p class="tlog-version">아래 화면은 프로그램의 가상 샘플 학급으로 촬영했습니다.</p>
+      <div class="tlog-features">
+        <div class="tlog-feature"><div><h3>하루를 한눈에</h3><p>대시보드에서 오늘 시간표와 할 일, 다가오는 일정과 알림장을 살펴봅니다. 자주 쓰는 타이머와 메모도 곁에 두고 사용할 수 있습니다.</p></div><figure><a href="../assets/tlog2/dashboard.png" target="_blank" rel="noopener"><img src="../assets/tlog2/dashboard.png" alt="오늘 시간표와 할 일, 일정이 보이는 대시보드" loading="lazy"></a><figcaption>대시보드 · 가상 샘플 화면</figcaption></figure></div>
+        <div class="tlog-feature"><div><h3>수업의 흐름을 이어서</h3><p>주간 시간표와 진도표에서 수업을 살펴보고 차시와 자료를 연결합니다. 변경된 수업과 다음 진도도 함께 관리할 수 있습니다.</p></div><figure><a href="../assets/tlog2/timetable.png" target="_blank" rel="noopener"><img src="../assets/tlog2/timetable.png" alt="교시별 수업이 배치된 주간 시간표" loading="lazy"></a><figcaption>주간 시간표 · 가상 샘플 화면</figcaption></figure></div>
+        <div class="tlog-feature"><div><h3>학생 기록을 한곳에</h3><p>학생 명렬과 출결, 누가기록을 학년도별로 살펴봅니다. 평가, 체크리스트와 알림장도 같은 공간에서 관리할 수 있습니다.</p></div><figure><a href="../assets/tlog2/students.png" target="_blank" rel="noopener"><img src="../assets/tlog2/students.png" alt="가상 학생 명렬과 학생 관리 메뉴" loading="lazy"></a><figcaption>학생 관리 · 가상 이름</figcaption></figure></div>
+        <div class="tlog-feature"><div><h3>자리 바꾸기와 뽑기</h3><p>이전 내자리의 기능을 티로그에서 이용하세요. 자리 배치 조건을 정해 섞고, 뽑기와 모둠 구성, 학생 화면 표시에도 활용할 수 있습니다.</p></div><figure><a href="../assets/tlog2/seats.png" target="_blank" rel="noopener"><img src="../assets/tlog2/seats.png" alt="가상 학생으로 구성한 자리 배치와 섞기 조건" loading="lazy"></a><figcaption>자리 바꾸기 · 가상 이름</figcaption></figure></div>
+        <div class="tlog-feature"><div><h3>생각을 연결하는 마인드맵</h3><p>씽크체인의 생각 정리 기능을 바탕으로 수업 구상과 학급 계획을 펼쳐 보세요. 노트와 연결하고 업무 계획이나 할 일을 정리할 수 있습니다.</p></div><figure><a href="../assets/tlog2/mindmap.png" target="_blank" rel="noopener"><img src="../assets/tlog2/mindmap.png" alt="수업 주제와 활동을 연결한 마인드맵" loading="lazy"></a><figcaption>마인드맵 · 가상 샘플 화면</figcaption></figure></div>
+      </div>
+    </section>
+    <section class="program-section"><h2>업데이트 내역</h2><h3>0.3.34 <span class="tlog-version">2026. 12. 24.</span></h3>
+      <ul>
+        <li>마인드맵에서 내용을 정리해 업무 계획, 일정과 할 일로 만들 수 있습니다.</li>
+        <li>정렬 맵에서 문서 내용을 마우스로 미리 볼 수 있고, 노트에서 찾아 바꾸기를 사용할 수 있습니다.</li>
+        <li>메모·노트·마인드맵을 일몽으로 보내거나 복사하고, 마인드맵과 흐름도 사이에 내용을 붙여넣을 수 있습니다.</li>
+        <li>명렬 복사와 탭 사용 방식을 개선하고 새로운 고양이 테마를 추가했습니다.</li>
+      </ul>
     </section>
     <section class="program-section"><h2>설치 안내</h2><p>최신 버전은 0.3.34입니다. Mac 설치파일은 Apple Silicon용입니다. Google Drive에서 운영체제에 맞는 파일을 내려받으세요.</p></section>
-    <section class="program-section"><h2>주요 기능</h2><p>주간 시간표와 진도, 학생별 출결과 누가기록, 평가와 체크리스트, 일정 및 수업 자료를 관리할 수 있습니다.</p></section>
   </div></main>
   <script src="../app.js?v=20261225legacy"></script>
 </body>
