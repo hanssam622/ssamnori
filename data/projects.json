@@ -1,5 +1,19 @@
 [
   {
+    "id": "pitch-piano-test",
+    "updatedAt": "2026-12-29",
+    "title": "음정피아노(테스트)",
+    "category": "web-game",
+    "badge": "웹게임",
+    "thumbnail": "assets/thumbnails/doremi-piano.png",
+    "description": "피아노 건반의 소리를 듣고 직접 따라 부르며 음정을 연습하는 테스트 프로그램입니다.",
+    "actions": [
+      {"type": "play", "label": "바로 플레이", "url": "https://doremi-piano.thinkchain-hansang.workers.dev/"},
+      {"type": "external", "label": "새 창", "url": "https://doremi-piano.thinkchain-hansang.workers.dev/"},
+      {"type": "info", "label": "설명", "url": "programs/pitch-piano-test.html"}
+    ]
+  },
+  {
     "id": "fractionman",
     "updatedAt": "2026-12-22",
     "title": "분수맨",
