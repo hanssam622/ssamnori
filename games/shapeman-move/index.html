@@ -608,7 +608,8 @@
     .timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .timer circle { fill: none; stroke-width: 6; }
     .timer .track { stroke: #e8eef3; }
-    .timer .bar { stroke: var(--teal); stroke-linecap: round; transition: stroke-dashoffset .95s linear, stroke .3s; }
+    /* 원을 부드럽게 줄이면 게임 내내 화면을 다시 그려서 느린 태블릿이 버벅인다. 1초마다 한 번만 바꾼다. */
+    .timer .bar { stroke: var(--teal); stroke-linecap: round; }
     .timer span {
       position: absolute;
       inset: 0;
@@ -791,7 +792,7 @@
       word-break: keep-all;
       transition: transform .08s ease, box-shadow .08s ease;
     }
-    .choice:active { transform: translateY(3px); box-shadow: 0 1px 0 #e2e9f0; }
+    .choice:active, .choice.press { transform: translateY(3px); box-shadow: 0 1px 0 #e2e9f0; }
     .choice.txt { font-size: calc(var(--s) * 17px); }
     .choice.sign { font-size: calc(var(--s) * 36px); min-height: calc(var(--s) * 64px); }
     .choice.wrong { background: #fff2f2; border-color: #f5b9b9; box-shadow: 0 4px 0 #f5b9b9; color: #c13b3b; opacity: .72; }
@@ -870,7 +871,7 @@
       white-space: nowrap;
       box-shadow: 0 6px 14px rgba(14,161,147,.28), inset 0 -3px 0 rgba(0,0,0,.1);
     }
-    .btn-check:active { transform: translateY(1px); }
+    .btn-check:active, .btn-check.press { transform: translateY(1px); filter: brightness(.93); }
     .btn-sub {
       height: calc(var(--s) * 46px);
       padding: 0 calc(var(--s) * 12px);
@@ -914,7 +915,7 @@
       margin-left: 3px;
       border-radius: 2px;
       background: var(--teal);
-      animation: blink 1s steps(1) infinite;
+      animation: blink 1s steps(1) 3;
     }
     .ans-box.bad { border-color: var(--bad); box-shadow: 0 0 0 5px rgba(236,80,80,.13); }
     @keyframes blink { 50% { opacity: 0; } }
@@ -931,7 +932,13 @@
       font-weight: 850;
       font-variant-numeric: tabular-nums;
     }
-    .key:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0e7ee; }
+    .key:active, .key.press { transform: translateY(2px); box-shadow: 0 1px 0 #e0e7ee; }
+    .key.press { background: var(--teal-s); border-color: var(--teal); }
+    /* 단추 사이 틈을 눌러도 가까운 단추가 눌리게 한다 */
+    .key { position: relative; }
+    .key::after { content: ''; position: absolute; inset: calc(var(--s) * -3px - 1.5px); }
+    /* 누르다 손가락이 조금 미끄러져도 화면 밀기·확대로 넘어가지 않게 한다(아래 '빠른 터치') */
+    .key, .controls button, .bp-submit, .noscroll [onclick] { touch-action: none; }
     .key.fn { background: #f2f6f9; color: var(--muted); font-size: calc(var(--s) * 18px); }
     .key.dotk { display: grid; place-items: center; }
     .key.dotk i { width: calc(var(--s) * 11px); height: calc(var(--s) * 11px); border-radius: 50%; background: var(--coral); }
@@ -1528,14 +1535,21 @@
     .bp-big .bp-btns .ghost-btn { height: 60px; }
     .bp-qhead { display: flex; align-items: center; gap: 10px; font-size: calc(var(--s) * 17px); font-weight: 900; }
     .bp-time { flex: 1 1 auto; height: 12px; border-radius: 999px; background: #e3ebf0; overflow: hidden; }
-    .bp-time i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--teal); transform-origin: left; transition: transform .2s linear; }
+    .bp-time i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--teal); transform-origin: left; }
     .bp-time.warn i { background: var(--coral); }
     .bp-left { min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
     .bp-q { display: flex; flex-direction: column; gap: calc(var(--s) * 12px); }
     .bp-q .choice.picked { border-color: var(--teal); background: var(--teal-s); box-shadow: 0 4px 0 var(--teal); color: var(--teal-d); }
     .bp-q.locked .choice:not(.picked) { opacity: .4; }
     .bp-q.locked .keypad, .bp-q.locked .bp-submit { display: none; }
-    .bp-submit { width: 100%; height: calc(var(--s) * 60px); font-size: calc(var(--s) * 20px); }
+    /* 혼자 풀 때의 .controls처럼 왼쪽은 안내, 오른쪽은 확인. 안내가 바뀌어도 키패드가 움직이지 않게 높이를 잡아 둔다. */
+    .bp-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(var(--s) * 52px); }
+    .bp-q .key { height: max(44px, calc(var(--s) * 48px)); }
+    .bp-controls .bp-submit { grid-column: 2; height: max(46px, calc(var(--s) * 50px)); min-width: calc(var(--s) * 96px); font-size: calc(var(--s) * 19px); }
+    .bp-q.locked .bp-controls { grid-template-columns: minmax(0, 1fr); }
+    .bp-q:not(.locked) .bp-controls .bp-msg { padding: calc(var(--s) * 6px) calc(var(--s) * 12px); font-size: calc(var(--s) * 15px); font-weight: 700; text-align: left; }
+    .bp-controls .bp-msg.tip { background: rgba(255,255,255,.82); color: var(--muted); }
+    .bp-q.locked .caret { display: none; }
     .bp-msg:empty { display: none; }
     .bp-msg { padding: 12px; border-radius: 16px; background: var(--amber-s); color: #8f5c08; font-size: calc(var(--s) * 18px); font-weight: 850; text-align: center; }
     .bp-msg.hint { background: #ffeded; color: #b23535; }
@@ -3353,6 +3367,10 @@
       const t = document.getElementById('timer');
       const bar = document.getElementById('timer-bar');
       const label = document.getElementById('time-left');
+      // 시간 대결·평가에서는 1초에 네 번 불리므로 바뀐 것이 없으면 그대로 둔다
+      const at = `${left}/${total}`;
+      if (t.dataset.at === at) return;
+      t.dataset.at = at;
       if (total === null) {
         t.className = 'timer inf';
         label.textContent = '∞';
@@ -5996,8 +6014,23 @@
         bellPadBig(medal, `최종 ${v.rank}등!`, `${v.count}명 중 ${v.rank}등 · ${Number(v.points).toLocaleString()}점 · ${detail}`, v.rank <= 3 ? 'good' : '');
       }
     }
+    const BELL_TIP = '키패드로 답을 써요. 한 번만 낼 수 있어요.';
     function bellPadQuestion(v) {
       clearInterval(BP.timer);
+      // 같은 문제를 다시 받으면(시간 연장, 다시 연결) 남은 시간만 맞춘다. 다시 그리면 누르고 있던 단추가 사라진다.
+      if (BP.round === v.round && document.getElementById('bp-q')) {
+        BP.deadline = Date.now() + v.seconds * 1000;
+        BP.total = Math.max(BP.total, v.seconds * 1000);
+        if (BP.sent) return;
+        if (BP.expired) {
+          BP.expired = false;
+          document.getElementById('bp-q').classList.remove('locked');
+          bellPadMsg(v.q.input === 'choice' ? '' : BELL_TIP, 'tip');
+        }
+        BP.timer = setInterval(bellPadTick, 200);
+        bellPadTick();
+        return;
+      }
       if (BP.round !== v.round) Object.assign(BP, { round: v.round, input: '', picked: -1, sent: false, expired: false, shownAt: Date.now() - (Number(v.elapsed) || 0) });
       BP.deadline = Date.now() + v.seconds * 1000;
       BP.total = v.seconds * 1000;
@@ -6010,20 +6043,24 @@
           <button class="choice${q.txt ? ' txt' : ''}${q.figs ? ' figc' : ''}${i === BP.picked ? ' picked' : ''}" type="button" onclick="bellPadPick(${i})">${html}</button>`).join('')}</div>`;
       } else {
         card += `<div class="ans-line"${q.big ? ' style="font-size:calc(var(--s) * 38px)"' : ''}>${q.lhs || ''}<span class="ans-box" id="bp-ans">${bellPadAnsHtml()}</span>${q.unit ? `<span class="unit-txt">${q.unit}</span>` : ''}</div>`;
-        const keys = ['7', '8', '9', 'del', '4', '5', '6', '', '1', '2', '3', '0'];
-        controls = `<div class="keypad k4">${keys.map((k) => {
+        // 혼자 풀 때(keypadHtml)와 같은 배열이라야 손이 헷갈리지 않는다. 화면이 아주 좁을 때 바뀌는 것도 같다.
+        const slim = window.innerWidth < 330;
+        const keys = slim
+          ? ['7', '8', '9', 'del', '4', '5', '6', '', '1', '2', '3', '0']
+          : ['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', ''];
+        controls = `<div class="keypad${slim ? ' k4' : ''}">${keys.map((k) => {
           if (k === '') return '<span></span>';
           if (k === 'del') return '<button class="key fn" type="button" onclick="bellPadKey(\'del\')" aria-label="지우기">⌫</button>';
           return `<button class="key" type="button" onclick="bellPadKey('${k}')">${k}</button>`;
-        }).join('')}</div>
-          <button class="btn-main bp-submit" type="button" onclick="bellPadSubmit()">답 내기</button>`;
+        }).join('')}</div>`;
       }
+      const msg = BP.sent ? '<div class="bp-msg" id="bp-msg">✋ 답을 냈어요! 정답 공개를 기다려요</div>' : `<div class="bp-msg tip" id="bp-msg">${q.input === 'choice' ? '' : BELL_TIP}</div>`;
       document.getElementById('bp-body').innerHTML = `
         <div class="bp-q${BP.sent ? ' locked' : ''}" id="bp-q">
           <div class="bp-qhead"><span>${Number(v.no)} / ${Number(v.total)}</span><span class="bp-time" id="bp-time"><i id="bp-tbar"></i></span><span class="bp-left" id="bp-left"></span></div>
           <div class="q-card">${q.prompt ? `<div class="q-text"><span>${q.prompt}</span></div>` : ''}${card}</div>
           ${controls}
-          <div class="bp-msg" id="bp-msg">${BP.sent ? '✋ 답을 냈어요! 정답 공개를 기다려요' : ''}</div>
+          ${q.input === 'choice' ? msg : `<div class="bp-controls">${msg}<button class="btn-check bp-submit" type="button" onclick="bellPadSubmit()">확인</button></div>`}
         </div>`;
       bellScale();
       if (!BP.sent) {
@@ -6035,9 +6072,13 @@
       const left = BP.deadline - Date.now();
       const bar = document.getElementById('bp-tbar');
       if (!bar) { clearInterval(BP.timer); return; }
-      bar.style.transform = `scaleX(${Math.max(0, left) / Math.max(1, BP.total)})`;
-      document.getElementById('bp-time').classList.toggle('warn', left <= 5000);
-      document.getElementById('bp-left').textContent = `${Math.ceil(Math.max(0, left) / 1000)}초`;
+      bar.style.transform = `scaleX(${(Math.max(0, left) / Math.max(1, BP.total)).toFixed(3)})`;
+      const sec = `${Math.ceil(Math.max(0, left) / 1000)}초`;
+      const label = document.getElementById('bp-left');
+      if (label.textContent !== sec) {
+        label.textContent = sec;
+        document.getElementById('bp-time').classList.toggle('warn', left <= 5000);
+      }
       if (left <= 0) {
         clearInterval(BP.timer);
         BP.expired = true;
@@ -6052,7 +6093,7 @@
       el.textContent = text;
     }
     function bellPadAnsHtml() {
-      return BP.input ? numHtml(BP.input) : '<span class="ph">?</span>';
+      return `${BP.input ? numHtml(BP.input) : '<span class="ph">?</span>'}<span class="caret"></span>`;
     }
     function bellPadCanAnswer() {
       return BP.view && BP.view.screen === 'q' && BP.view.q.input !== 'play' && !BP.sent && !BP.expired && BP.sock;
@@ -6077,7 +6118,7 @@
         if (BP.input.length >= 5) return;
         BP.input = BP.input === '0' ? key : BP.input + key;
       } else return;
-      bellPadMsg('', '');
+      bellPadMsg(BELL_TIP, 'tip');
       const el = document.getElementById('bp-ans');
       if (el) el.innerHTML = bellPadAnsHtml();
     }
@@ -6421,6 +6462,91 @@
       if (!players.length || document.getElementById('game-screen').classList.contains('hidden')) return;
       renderPlayers();
     });
+
+    /* =========================================================
+       빠른 터치
+       브라우저의 click은 두 손가락이 겹치거나, 누르다 조금 미끄러지거나, 꾹 누르면 생기지 않는다.
+       그래서 여러 명이 함께 누르거나 두 손으로 빨리 누르면 단추가 씹힌다.
+       문제 칸 안에서는 손가락마다 따로 보고 직접 누른 것으로 처리한다: 숫자는 닿자마자, 나머지는 뗄 때.
+       ========================================================= */
+    const TAP_ZONE = '#players, #bp-q';
+    const TAP_SLOP = 28;
+    const tapping = new Map();
+    let ghostUntil = 0;
+    const tapTarget = (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[onclick]') : null;
+      return el && !el.disabled && el.closest(TAP_ZONE) ? el : null;
+    };
+    // 누르는 사이에 문제가 바뀌었는지 볼 때 쓴다
+    const tapQuestion = (el) => {
+      const cell = el.closest('.player-cell');
+      const p = cell ? players[Number(cell.id.slice(5))] : null;
+      return cell ? p && p.q : BP.round;
+    };
+    function tapDown(e) {
+      const el = e.button === 0 ? tapTarget(e) : null;
+      if (!el) { ghostUntil = 0; return; }
+      const code = el.getAttribute('onclick');
+      const cell = el.closest('.player-cell');
+      const t = { el, code, home: cell ? `#${cell.id}` : '#bp-q', q: tapQuestion(el), done: el.classList.contains('key') };
+      tapping.set(e.pointerId, t);
+      el.classList.add('press');
+      if (t.done) el.onclick(e);
+    }
+    function tapUp(e) {
+      const t = tapping.get(e.pointerId);
+      if (!t) return;
+      tapping.delete(e.pointerId);
+      setTimeout(() => t.el.classList.remove('press'), 80);
+      if (e.type === 'pointercancel') return;
+      ghostUntil = performance.now() + 500;
+      if (t.done) return;
+      let el = t.el;
+      if (!el.isConnected) {
+        // 다른 손가락 때문에 칸이 다시 그려졌으면 같은 문제의 같은 단추를 찾는다
+        el = [...document.querySelectorAll(`${t.home} [onclick]`)].find((n) => n.getAttribute('onclick') === t.code);
+      }
+      if (!el || el.disabled || tapQuestion(el) !== t.q) return;
+      const r = el.getBoundingClientRect();
+      if (e.clientX < r.left - TAP_SLOP || e.clientX > r.right + TAP_SLOP || e.clientY < r.top - TAP_SLOP || e.clientY > r.bottom + TAP_SLOP) return;
+      el.onclick(e);
+    }
+    if (window.PointerEvent) {
+      document.addEventListener('pointerdown', tapDown);
+      document.addEventListener('pointerup', tapUp);
+      document.addEventListener('pointercancel', tapUp);
+      // 위에서 이미 처리한 터치 뒤에 브라우저가 만드는 click은 버린다. 화면이 바뀌었으면 엉뚱한 단추가 눌린다.
+      // 키보드 엔터와 화면 읽기 도구가 만든 click(detail 0)은 그대로 둔다.
+      document.addEventListener('click', (e) => {
+        if (!e.isTrusted || e.detail === 0 || performance.now() > ghostUntil) return;
+        e.stopPropagation();
+        e.preventDefault();
+      }, true);
+      document.addEventListener('contextmenu', (e) => {
+        if (e.pointerType !== 'mouse' && e.target.closest && e.target.closest(TAP_ZONE)) e.preventDefault();
+      });
+      // 넘칠 것이 없는 칸에서는 끌어도 화면이 밀리지 않게 해서 미끄러진 터치도 살린다
+      let fitting = 0;
+      const fitSoon = () => {
+        if (fitting) return;
+        fitting = requestAnimationFrame(() => {
+          fitting = 0;
+          const boxes = [...document.querySelectorAll('.cell-body, #bell-join-screen')];
+          const fits = boxes.map((b) => b.scrollHeight <= b.clientHeight + 1);
+          boxes.forEach((b, i) => b.classList.toggle('noscroll', fits[i]));
+        });
+      };
+      const watch = new MutationObserver(fitSoon);
+      ['players', 'bp-body'].forEach((id) => watch.observe(document.getElementById(id), { childList: true, subtree: true }));
+      window.addEventListener('resize', fitSoon);
+    }
+    // 아이패드는 처음 한 번 '진짜 click' 안에서 소리를 켜 두어야 나중에도 읽어 주기와 효과음이 난다
+    document.addEventListener('click', () => {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if ('speechSynthesis' in window && !window.speechSynthesis.speaking) window.speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+      } catch (err) { /* 소리를 못 켜면 조용히 넘어간다 */ }
+    }, { once: true, capture: true });
 
     if ('speechSynthesis' in window) {
       window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
